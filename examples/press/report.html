@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 10 AM test · Frontend Design Loop</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f5f0;color:#182f2b;margin:0 auto;padding:clamp(18px,4vw,44px);max-width:974px;font:16px/1.45 system-ui,sans-serif}
+header,figcaption{display:flex;align-items:center;justify-content:space-between}
+header,h2,b{font:600 13px/1.3 monospace;letter-spacing:.05em;text-transform:uppercase}
+header{padding-bottom:12px;border-bottom:1px solid}
+h1{font:normal clamp(39px,6vw,62px)/1 Georgia,serif;letter-spacing:-.045em;margin:24px 0 14px}
+p{max-width:72ch;margin:0 0 12px}
+section{margin:32px 0}
+section>div{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+figure{margin:0;padding:15px 18px 12px;border:1px solid #c2cbc6;background:white}
+figcaption{font-weight:650;margin-bottom:12px}
+.failed{color:#a12e14}.passed{color:#096340}
+a{display:block;color:inherit;font-size:14px;text-underline-offset:3px;padding:10px 0 4px}
+a:has(img){padding:0}
+img{display:block;width:100%;height:auto}
+code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:680px){section>div{grid-template-columns:1fr}header{font-size:10px}figure{padding:12px}a{padding:12px 0}}
+</style>
+<header>Frontend Design Loop <span>Local demo</span></header>
+<h1>The 10 AM test</h1>
+<p>Click <strong>Choose 10 AM</strong> and check for <strong>10 AM selected</strong>. The first page ignores clicks below 500 pixels. The second removes that one line. Both pages are fictional.</p>
+<!-- results -->
+<p>Open any image at full size or follow its checks to the capture manifest. The test verifies this interaction at two widths. It makes no judgment about visual quality.</p>
+</html>

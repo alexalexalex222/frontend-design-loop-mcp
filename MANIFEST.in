@@ -5,3 +5,5 @@ include scripts/smoke_mcp_stdio.py
 include scripts/smoke_toolkit_stdio.py
 include docs/WINDOWS_VERIFICATION.md
 include scripts/preview_fixture.py
+include scripts/demo.py
+include examples/press/*.html

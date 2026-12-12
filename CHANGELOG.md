@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.1.0 (local, unreleased)
+## 1.1.0 (source, pending PyPI release)
+
+- Run `python scripts/demo.py` after installation for a local before/after report.
+- Require explicit opt-in to write detected client settings from `scripts/setup.sh`.
+- Recognize working headless-only Chromium installations.
+- Check overflow before and after interaction, prevent screenshot name collisions, and keep failed or uncertain browser checks from passing visual review.
 
 The Windows repair addresses [Pandozer's report and proposed patch (#1)](https://github.com/alexalexalex222/frontend-design-loop-mcp/issues/1).
 

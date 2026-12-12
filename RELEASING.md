@@ -1,20 +1,12 @@
 # Releasing Frontend Design Loop MCP
 
-## Current public install path
+## Check the channel
 
-PyPI is live. The real public install path today is:
-
-```bash
-pipx install frontend-design-loop-mcp
-frontend-design-loop-setup --install-all-detected-clients
-```
-
-GitHub install remains the fallback when you want the repo head instead of the latest published release:
-
-```bash
-pipx install git+https://github.com/alexalexalex222/frontend-design-loop-mcp.git
-frontend-design-loop-setup --install-all-detected-clients
-```
+Follow the [source instructions](README.md#first-run) to test the next release.
+Compare the package version in `pyproject.toml` with [PyPI](https://pypi.org/project/frontend-design-loop-mcp/).
+GitHub and the package index can serve different versions. Only publish a GitHub
+release or dispatch the release workflow when PyPI publication is intended.
+Use an isolated home for installer tests.
 
 ## Local release checklist
 
@@ -45,7 +37,7 @@ pipx install dist/*.whl
 frontend-design-loop-mcp --help
 frontend-design-loop-mcp --version
 frontend-design-loop-setup
-frontend-design-loop-setup --install-all-detected-clients
+frontend-design-loop-setup --print-config
 frontend-design-loop-setup --print-claude-config
 frontend-design-loop-setup --print-codex-config
 frontend-design-loop-setup --print-gemini-config
@@ -73,7 +65,7 @@ Current release flow:
 
 ```bash
 pipx install frontend-design-loop-mcp
-frontend-design-loop-setup --install-all-detected-clients
+frontend-design-loop-setup --print-config
 frontend-design-loop-setup --doctor --smoke
 ```
 

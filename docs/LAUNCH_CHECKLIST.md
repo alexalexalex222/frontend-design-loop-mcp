@@ -1,12 +1,11 @@
 # Release checklist
 
-This local upgrade is not published. Publication, registry updates, commits, and
-pushes require separate user authorization. This checklist grants none.
+Use the exact release commit for each check. Record package publication and
+registry changes separately.
 
 Before a release:
 
-- Align package/runtime/registry/changelog version metadata. The local upgrade is
-  consistently marked 1.1.0; this does not establish a published release.
+- Check that the package, runtime, registry and changelog versions agree.
 - Run focused setup/toolkit, provider/runtime, evidence, and automated-loop tests.
 - Build wheel/sdist and install the wheel into a fresh local environment.
 - Verify both installed console entrypoints and packaged playbook resources.

@@ -222,6 +222,29 @@ def validate_visual_report(report: dict) -> dict:
     return canonical
 
 
+def capture_blockers(viewports: list[dict]) -> list[str]:
+    """Keep browser checks independent of a model's aesthetic score."""
+    blockers = []
+    for view in viewports:
+        label = view.get("label", "unknown")
+        checks = view.get("checks", {})
+        for name, check in checks.items():
+            status = check.get("status")
+            if status in {"failed", "error", "uncertain"}:
+                blockers.append(f"Captured {name} check {status} at {label}")
+        if view.get("status") == "error":
+            blockers.append(f"Incomplete capture at {label}")
+        # Older captures store interactions and console errors directly on the viewport.
+        steps = checks.get("interactions", {}).get("steps", view.get("interactions", []))
+        if checks.get("interactions", {}).get("status") != "failed" and any(
+            step.get("status") == "failed" for step in steps
+        ):
+            blockers.append(f"Configured interaction failed at {label}")
+        if view.get("console_errors"):
+            blockers.append(f"Browser runtime errors at {label}")
+    return blockers
+
+
 def visual_verdict(report: dict, threshold: float) -> tuple[bool, float | None]:
     """Fail closed on malformed evidence; use validation separately to record errors."""
     threshold_value = _number(threshold, "threshold", 10)

@@ -1,5 +1,9 @@
 # Workflow and client reference
 
+Commands here assume you activated the [source environment](../README.md#first-run)
+or substituted its full executable path. An older pipx install may otherwise
+run a different command.
+
 Setup defaults to the host-agent toolkit. `--workflow automated` selects the loop
 server. Both use stdio; clients launch the server as a subprocess. Both entrypoints
 ship in the distribution. The host-agent toolkit works with any client supporting
@@ -180,7 +184,11 @@ checkout blocks optional automatic application. Source indexes remain untouched.
 
 Responsive evidence includes initial and post-interaction states, viewport and PNG
 dimensions, hashes, font/image readiness, HTTP status, browser errors, broken images,
-overflow and requested assertions. Very tall pages use bounded viewport captures;
+overflow and requested assertions. When actions run, the overflow measurements
+cover both the initial and final states. The worst measurement controls the result.
+A failed check blocks visual approval. Uncertain resource checks, including
+blocked requests or a readiness timeout, also require inspection. Keep viewport
+labels distinct even after ignoring case and adding `-viewport` or `-interaction`. Very tall pages use bounded viewport captures;
 those limitations are recorded. `asset_policy=same_origin` blocks foreign assets;
 `public_assets` permits HTTPS GET/HEAD image/font/style/script/media reads. Foreign
 document navigation and writes remain blocked. Policy-caused console errors are

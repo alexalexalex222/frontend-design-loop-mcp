@@ -57,6 +57,7 @@ from frontend_design_loop_core.evidence import (
     _git_env,
     apply_patch_transaction,
     apply_source_snapshot,
+    capture_blockers,
     source_snapshot,
     validate_visual_report,
     visual_verdict,
@@ -2071,20 +2072,7 @@ async def _vision_eval_impl(
     record_execution("vision_score", model, system, user, response)
     report = validate_visual_report(extract_json_strict(response.content))
     report["evidence_kind"] = kind
-    for viewport in capture.get("viewports", []):
-        checks = viewport.get("checks", {})
-        interaction_list = checks.get("interactions", {}).get(
-            "steps", viewport.get("interactions", [])
-        )
-        if any(step.get("status") == "failed" for step in interaction_list):
-            report["blockers"].append(f"Configured interaction failed at {viewport['label']}")
-        for name in ("http", "images", "navigation", "overflow"):
-            if checks.get(name, {}).get("status") == "failed":
-                report["blockers"].append(
-                    f"Captured {name} check failed at {viewport.get('label')}"
-                )
-        if viewport.get("console_errors") or checks.get("console", {}).get("status") == "failed":
-            report["blockers"].append(f"Browser runtime errors at {viewport['label']}")
+    report["blockers"].extend(capture_blockers(capture.get("viewports", [])))
     if baseline and report.get("baseline_comparison") == "worse":
         report["blockers"].append("Reviewer found a regression against the supplied baseline")
     if kind == "diff":

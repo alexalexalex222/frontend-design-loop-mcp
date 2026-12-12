@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunday print club · Demo</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#162f2c;margin:0;padding:clamp(18px,4vw,50px);background:#fcf6e6;color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:990px;margin:auto}
+header,.line{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding:8px 0;font:700 12px/1.3 monospace;letter-spacing:.06em;text-transform:uppercase}
+header strong{font:italic bold 24px/1 Georgia,serif;text-transform:none;letter-spacing:-.04em}
+article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;margin-top:32px}
+svg{width:100%;height:100%;min-height:250px;background:#f6c143;display:block}
+.line{border:none;padding:0}
+h1{margin:16px 0 20px;font:normal clamp(44px,5.6vw,74px)/.98 Georgia,serif;letter-spacing:-.055em}
+p{margin:0 0 26px}
+button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;color:#fff;background:var(--ink);border:0;cursor:pointer;font:600 17px/1.25 system-ui}
+button:hover{background:#254b44}button:focus-visible{outline:3px solid #bf401b;outline-offset:3px}
+button span{font-size:24px}button[aria-pressed=true]{background:#286044}
+output{display:block;padding:13px 0;font-size:15px;min-height:45px}
+output strong{border-bottom:2px solid #286044}
+@media(max-width:690px){
+ article{display:block;margin-top:18px}
+ svg{height:clamp(130px,44vw,230px);min-height:0;margin-bottom:20px}
+ h1{margin:12px 0 14px}p{margin-bottom:19px}
+}
+</style>
+<main>
+<header><strong>Fieldwork Press</strong> <span>Demo only</span></header>
+<article>
+<svg aria-label="Two mountain ridges and a vermilion sun over water" role="img" viewBox="0 0 450 360" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <pattern id="water" width="150" height="15" patternUnits="userSpaceOnUse">
+   <path d="M-5 8 Q28 -2 75 7 T155 7" stroke="#f6c143" stroke-width="5" fill="none"/>
+  </pattern>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+   <rect width="3" height="9" fill="#f6c143"/>
+  </pattern>
+ </defs>
+ <circle cx="270" cy="147" r="82" fill="#d74622"/>
+ <path fill="#162f2c" d="M0 98l58 40 22-9 89 47 34-8 93 66H0z"/>
+ <path fill="url(#hatch)" d="M0 118l58 31 22-7 89 50 40-8 85 55H0z"/>
+ <path fill="#162f2c" d="M0 177l89 13 49 28 51-17 40 16 72-40 30-2 53-53 66-27v265H0z"/>
+ <path fill="url(#water)" d="M0 226H450V360H0z"/>
+ <path fill="none" stroke="#162f2c" stroke-width="4" d="M99 95q12 0 18 9 7-9 20-9m-12-20q8 0 12 6 6-6 14-6"/>
+</svg>
+<section>
+ <div class="line">Sunday print club <span>01 / 03</span></div>
+ <h1>Landscapes<br>in linocut</h1>
+ <p>Carve a two-color landscape and pull your first print by hand. All materials included.</p>
+ <button type="button" aria-pressed="false">Choose 10 AM <span aria-hidden="true">→</span></button>
+ <output>Choose a time to continue.</output>
+</section>
+</article>
+</main>
+<script>
+const button = document.querySelector("button");
+button.addEventListener("click", () => {
+  if (window.innerWidth < 500) return;
+  button.setAttribute("aria-pressed", "true");
+  button.querySelector("span").textContent = "✓";
+  document.querySelector("output").innerHTML = "<strong>10 AM selected</strong> · Demo only";
+});
+</script>
+</html>

@@ -6,6 +6,15 @@ cd "$REPO_ROOT"
 
 PY="${PYTHON:-python3}"
 
+case "$*" in
+  "") install_clients=0 ;;
+  --install-all-detected-clients) install_clients=1 ;;
+  *) echo "Usage: ./scripts/setup.sh [--install-all-detected-clients]" >&2; exit 2 ;;
+esac
+if [ "${FDL_SKIP_CLIENT_INSTALL:-0}" = "1" ]; then
+  install_clients=0
+fi
+
 echo "[frontend-design-loop-mcp] repo: $REPO_ROOT"
 echo "[frontend-design-loop-mcp] python: $PY"
 
@@ -24,7 +33,7 @@ echo "[frontend-design-loop-mcp] installing package…"
 
 SETUP_ARGS=(--doctor --smoke)
 
-if [ "${FDL_SKIP_CLIENT_INSTALL:-0}" != "1" ]; then
+if [ "$install_clients" = 1 ]; then
   echo "[frontend-design-loop-mcp] installing detected client entries…"
   SETUP_ARGS=(--install-all-detected-clients --scope user "${SETUP_ARGS[@]}")
   if [ "${FDL_SKIP_CLAUDE_INSTALL:-0}" = "1" ]; then
@@ -52,20 +61,10 @@ PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup "${SETUP_ARGS[
 echo
 echo "[frontend-design-loop-mcp] done."
 echo
-echo "Next:"
-if [ "${FDL_SKIP_CLIENT_INSTALL:-0}" != "1" ]; then
-  echo "1) Restart your client if it was already open, then use the MCP:"
-  echo "   frontend_design_loop_eval"
+if [ "$install_clients" = 1 ]; then
+  echo "Restart your configured client and ask it to call get_playbook with name solve."
 else
-  echo "1) Add the MCP server to your client:"
-  echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --install-all-detected-clients"
+  echo "Client settings unchanged. To see the configuration, run:"
+  echo "  .venv/bin/frontend-design-loop-setup --print-config"
 fi
-echo
-echo "2) Re-run the doctor/smoke any time:"
-echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --doctor --smoke"
-echo
-echo "3) Optional other client installs:"
-echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --install-codex"
-echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --install-gemini"
-echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --install-droid"
-echo "   PYTHONPATH=src .venv/bin/python -m frontend_design_loop_mcp.setup --install-opencode"
+echo "Try the local demo with .venv/bin/python scripts/demo.py"

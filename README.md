@@ -2,274 +2,132 @@
 
 <!-- mcp-name: io.github.alexalexalex222/frontend-design-loop-mcp -->
 
-Give your coding agent local previews, responsive images, focused browser checks,
-and evidence it can inspect while improving a frontend. Works with any MCP client
-that supports local stdio servers. Python 3.10+; Windows, macOS, and Linux.
+Give your coding agent a local browser. It can start a preview, try the same
+action at several screen sizes, and bring back screenshots and test results
+before it changes the code again.
 
-## Quick start: host-agent toolkit
+**Try the 10 AM test.** Both pages below accepted a click. Only one selected
+the time. The [demo](scripts/demo.py) checks the confirmation text so it can
+tell the difference.
 
-These instructions describe the **local upgrade**, which has not been published.
-From this checkout, create a project environment and install:
+![At 375 pixels, the original button does nothing. After the fix, the page confirms 10 AM selected.](docs/images/ten-am-check.png)
+
+## First run
+
+**Install from this repository for 1.1.0.** [PyPI](https://pypi.org/project/frontend-design-loop-mcp/)
+still lists 1.0.0, which predates the default toolkit and these commands.
+Use Git and Python 3.10 or newer. Setup downloads Playwright Chromium if
+needed. The steps below leave client settings alone and make no model calls.
+
+### macOS and Linux
 
 ```sh
-python -m venv .venv
-```
-
-On macOS/Linux:
-
-```sh
-.venv/bin/python -m pip install -e .
+git clone https://github.com/alexalexalex222/frontend-design-loop-mcp.git
+cd frontend-design-loop-mcp
+python3 -m venv .venv
+.venv/bin/python -m pip install .
 .venv/bin/frontend-design-loop-setup
-.venv/bin/frontend-design-loop-setup --print-config
+.venv/bin/frontend-design-loop-setup --doctor --smoke
+.venv/bin/python scripts/demo.py
 ```
 
-On Windows PowerShell:
+### Windows PowerShell
+
+Use `py -3` in place of `python` if that is your launcher.
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -e .
+git clone https://github.com/alexalexalex222/frontend-design-loop-mcp.git
+cd frontend-design-loop-mcp
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install .
 .venv\Scripts\frontend-design-loop-setup.exe
-.venv\Scripts\frontend-design-loop-setup.exe --print-config
+.venv\Scripts\frontend-design-loop-setup.exe --doctor --smoke
+.venv\Scripts\python.exe scripts\demo.py
 ```
 
-Use `python3` or `py -3` for environment creation if that is your Python launcher.
-Setup downloads Playwright Chromium into this Python environment. It prints next
-steps and leaves MCP client settings alone. Linux may need system browser libraries;
-see [troubleshooting](docs/TROUBLESHOOTING.md).
+If Linux needs additional browser libraries, see [troubleshooting](docs/TROUBLESHOOTING.md).
+After pulling new code, rerun the install step in the same environment.
 
-Copy the printed JSON into your client's MCP configuration. For client-specific
-formats, use `--print-codex-config`, `--print-claude-config`, or
-`--print-opencode-config`. The generated config binds to the current environment's
-absolute Python path, so it also works when a desktop client has a different PATH.
-Keep that environment in place. Restart the client after adding the config.
+### What you should see
 
-Only explicit `--install-*` flags write client settings. Existing flags for Claude,
-Codex, Gemini, Droid, OpenCode, and `--install-all-detected-clients` remain available.
-File installers preserve unrelated settings, refuse conflicting unmanaged entries,
-validate the result, and replace it atomically. OpenCode JSONC is parsed and written
-as JSON, preserving values but removing comments and formatting.
+```text
+Before mobile   failed
+Before desktop  passed
+After  mobile   passed
+After  desktop  passed
+PASS: reproduced the phone-only failure and verified the one-line fix.
+```
 
-## Toolkit or automated server
+Open the local report URL printed at the end. Each run gets its own folder in
+`out/demo/`. You can open the full-size images and the JSON checks for each page.
 
-| Workflow | Entrypoint | Who edits and reviews? |
+The [fictional workshop page](examples/press/index.html) ignores clicks below
+500 pixels. The demo removes that line in a temporary copy, verifies both pages
+at 375 and 1200 pixels, and stops the preview. The expected initial failure is
+part of the test. Any other outcome should make the command exit nonzero.
+
+## Connect a coding agent
+
+Use the same virtual environment to print the configuration for your MCP client.
+
+| Platform | Generic JSON | Codex TOML |
 | --- | --- | --- |
-| Host-agent toolkit (default) | `frontend-design-toolkit-mcp` | Your host agent uses its own tools and image capability |
-| Automated loop (explicit) | `frontend-design-loop-mcp` | Configured providers generate/refine and optionally judge |
+| macOS / Linux | `.venv/bin/frontend-design-loop-setup --print-config` | `.venv/bin/frontend-design-loop-setup --print-codex-config` |
+| Windows | `.venv\Scripts\frontend-design-loop-setup.exe --print-config` | `.venv\Scripts\frontend-design-loop-setup.exe --print-codex-config` |
 
-The toolkit needs **no model, CLI subscription, or API credentials**. Your host
-agent supplies the intelligence. It exposes `get_playbook`, `build_context`,
-`run_gates`, `preview_start`, `capture_screenshots`, and `preview_stop`.
-An explicit optional `review_design` call uses a separately selected native CLI judge;
-the mechanical toolkit itself invokes no model.
+Merge the entry into your [client configuration](docs/FRONTEND_DESIGN_LOOP_MCP.md)
+and restart the client. Keep the virtual environment in place. The absolute
+Python path lets the client start the server even when its PATH differs from
+your shell. Only use an explicit `--install-*` option if you want setup to
+write client settings.
 
-Give the host a concrete brief, for example:
+Try this request in a project with a local preview and an interactive menu.
 
-> Improve this homepage for first-time customers booking a repair. Preserve verified
-> copy and the booking flow. Read the solve playbook, capture the baseline at desktop
-> and mobile widths, make the edits, test the menu and booking entry, and show the
-> resulting images and checks. Preserve the best source state while iterating.
+> Read the solve playbook. Start the preview and show me the menu on a phone
+> and a desktop before editing. Open the menu at both widths and verify a link
+> becomes visible. If either check fails, fix it and repeat both checks. Show
+> me the before and after images, then stop the preview.
 
-Mechanical calls look like:
+### Choose a workflow
 
-```text
-get_playbook(name="solve")
-preview_start(command=["python", "-m", "http.server", "{port}", "--bind", "127.0.0.1"], cwd="/absolute/path/to/site")
-capture_screenshots(url="<returned local URL>", evidence_label="baseline")
-run_gates(repo_path="/absolute/path/to/site", test_command=["npm", "test"])
-preview_stop(pid=<returned owned PID>)
-```
+Already using 1.0.0? [Keep your existing tools or run both servers](docs/UPGRADE_INTERFACES.md).
 
-Use the project's actual interpreter/preview command; argv arrays avoid Windows
-path quoting problems. Test and lint absence is **skipped**, with `*_ok=null`.
-Read the [workflow reference](docs/FRONTEND_DESIGN_LOOP_MCP.md) for interaction steps,
-evidence manifests, and copyable client config examples.
+| | Toolkit (default) | Automated loop (opt-in) |
+| --- | --- | --- |
+| Who edits | The agent already running in your client | A provider you select, working in isolated Git worktrees |
+| What you need | A local stdio MCP client with image support for visual inspection | Git and a configured provider for generation |
+| Model use | Only an explicit `review_design` call launches a separate reviewer | Design and solve call models. By default, evaluation returns screenshots for your client to judge. |
 
-For the automated loop, add `--workflow automated` to any setup print/install flag:
+The toolkit exposes `get_playbook`, `build_context`, `run_gates`,
+`preview_start`, `capture_screenshots`, `preview_stop` and `review_design`.
+For automated edits, add `--workflow automated` to a configuration command.
+See [automated edits and review](docs/AUTOMATION.md) for the tool calls,
+model selection, background jobs, patch verification and recovery limits.
 
-```sh
-frontend-design-loop-setup --workflow automated --print-codex-config
-```
+## What a passing check means
 
-Select provider, model, effort, and authentication policy explicitly in the tool
-call/configuration using settings supported by your installed CLI. Native CLI flow
-uses an existing CLI login; no API key is required for a supported native route.
-Setup never changes login state or your default provider/model. Cloud adapters
-remain optional: install `.[cloud]` locally (or `frontend-design-loop-mcp[cloud]`
-after this upgrade is released). The automated server offers
-`frontend_design_loop_design`, `frontend_design_loop_eval`, and
-`frontend_design_loop_solve`; inspect their tool schemas for current options.
+- A click proves the browser executed an action. Use `expect_visible` or
+  `expect_text` to establish the result.
+- Each capture records the viewport, interaction steps, PNG hashes, console
+  errors, overflow and resource checks. Skipped tests stay unverified. Missing
+  evidence or an uncertain capture needs inspection.
+- Compare the same task and viewport before and after. Screenshots alone cannot
+  prove design quality, accessibility or user preference.
 
-A native automated call can use different models for editing and review:
+Preview and test commands run with your local permissions. Use trusted projects.
+The browser can load external assets by default. Choose `asset_policy="same_origin"`
+for a self-contained page. Inspect screenshots, logs and code before sharing them.
 
-```json
-{
-  "repo_path": "/absolute/path/to/site",
-  "goal": "Improve the booking page for first-time customers while preserving its working submission flow.",
-  "provider": "codex_cli",
-  "model": "gpt-6.1-sol",
-  "builder_effort": "high",
-  "vision_provider": "claude_cli",
-  "vision_model": "claude-opus-5-5",
-  "judge_effort": "high",
-  "auth_mode": "subscription",
-  "preview_command": ["npm", "run", "dev", "--", "--port", "{port}"],
-  "preview_url": "http://127.0.0.1:{port}",
-  "worktree_setup_command": ["npm", "ci", "--ignore-scripts"],
-  "design_scope": "refine"
-}
-```
+## Windows and compatibility
 
-Pass that payload to `frontend_design_loop_design`. Choose model identifiers and
-exact effort levels advertised by your installed CLI and available to your account;
-these examples are not an entitlement guarantee. Configure `refiner_provider`,
-`refiner_model`, and `refiner_effort` independently when needed. No hidden model or
-provider fallback occurs. Subscription mode supports native Codex, first-party
-Claude Code, and verified native OpenAI OAuth routes in OpenCode. API or other CLI
-adapters require explicit `auth_mode="configured"` and optional dependencies.
+Thanks to [Pandozer’s report and patch](https://github.com/alexalexalex222/frontend-design-loop-mcp/issues/1),
+1.1.0 addresses checkout paths with spaces, child processes reading from the
+MCP connection, and preview processes that survived shutdown.
 
-Automation edits directly in disposable Git worktrees by default. Set
-`editing_mode="patch"` for structured patches, supplying `context_files` or automatic
-context selection. It snapshots retained dirty working contents without changing your
-index, captures a comparable baseline, and verifies that delivered changes reproduce
-the chosen candidate. `worktree_setup_command` installs dependencies inside each
-isolated worktree; use the project's actual command. Optional `worktree_reuse_dirs`
-shares directories through symlinks and is an explicit tradeoff rather than a default.
-Ignored files, generated untracked outputs, and sensitive untracked names are excluded
-and recorded. Ignored environment files are not copied into worktrees. Secrets
-embedded in ordinary source are outside this name-based policy.
+The [October 6 checks](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/runs/37423880131)
+passed on commit `6ec1993` across Linux, macOS and Windows. Windows 11 used
+x64 tools on ARM under emulation. A standard-user Windows desktop client remains
+unverified. See [Windows verification](docs/WINDOWS_VERIFICATION.md) and
+[current CI](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/workflows/ci.yml).
 
-For clients with short call deadlines, use `frontend_design_loop_start` with
-`repo_path`, `goal`, and a `settings` object containing the design options above
-(excluding repo_path/goal), then poll `frontend_design_loop_status` or cancel with
-`frontend_design_loop_cancel`. Jobs last for the running server's lifetime.
-Native execution records distinguish requested settings, runtime observations, and
-unsupported controls. An effective model/effort remains unknown when the CLI does
-not provide a receipt; native temperature/token caps are not pretended to work.
-
-The optional toolkit reviewer takes the `manifest_path` returned by capture:
-
-```text
-review_design(manifest_path="<candidate manifest>", baseline_manifest_path="<baseline manifest>",
-              goal="<audience and task>", provider="claude_cli", model="claude-opus-5-5", effort="high")
-```
-
-It verifies image hashes and labels before review. Claude's judge must show successful
-native reads of every supplied screenshot. The judge does not receive the passing
-threshold in its prompt. Missing or malformed evidence stays uncertain/error; a
-code diff cannot certify rendered UI quality. Already passing designs skip polish,
-and unsuccessful or regressing refinements restore the better inspected state.
-
-## Evidence and limits
-
-Each toolkit capture gets a fresh directory containing PNGs and `manifest.json`.
-Images are returned as MCP image content, subject to a bounded return size. Clients
-must support image blocks and the host model must actually inspect them. Manifests
-label viewport/state, image hashes, requested interactions, console errors,
-horizontal overflow, and passed/failed/not_run/error results. A caller-supplied
-source revision is a label; the toolkit does not verify a source snapshot.
-
-Screenshots do not prove quality, human preference, accessibility, factual accuracy,
-or successful untested flows. A high self-score is not independent review. Use a
-separate authorized reviewer when useful, preserve baseline and best source states,
-and tie acceptance to the audience's task and the requested scope. The gallery below
-is illustrative historical work, not a controlled benchmark of this upgrade.
-
-Toolkit previews are owned process trees with drained bounded logs. Unknown PIDs
-are rejected. Preview/screenshot document URLs must stay on the requested loopback
-origin; remote image/font/script assets may load. Commands and those assets run
-with local user privileges; origin checks are not an execution sandbox. Context
-packing excludes common credential files and redacts familiar secret patterns;
-inspect sensitive projects before sharing evidence.
-
-## Verify your installation
-
-```sh
-frontend-design-loop-setup --check
-frontend-design-loop-setup --doctor
-frontend-design-loop-setup --doctor --smoke
-frontend-design-loop-setup --auth-check
-```
-
-Doctor distinguishes CLI installation, unknown/authenticated/unauthenticated state,
-auth-probe execution, and **live inference not_run**. Auth probes are opt-in,
-bounded status commands; raw account output is not printed. Authentication does
-not prove model entitlement, native billing route, or inference success. Native
-CLIs are optional for the toolkit. Toolkit stdio smoke works from the installed
-package and invokes no model; automated render smoke is a checkout developer check.
-
-### Windows launch troubleshooting
-
-Use Git on `PATH` and install Playwright Chromium in the same Python environment as the server.
-If a `uv` launcher reports `uv trampoline failed to canonicalize script path` outside a
-sandboxed desktop profile, launch the server with that environment's Python instead:
-
-```text
-<venv>\Scripts\python.exe -m frontend_design_loop_mcp.mcp_server
-```
-
-The prepared `portability` CI job runs the complete suite on Windows Server 2022
-and 2025, macOS, and Linux with Python 3.10, 3.12, and 3.14. A Windows 11 ARM host
-also exercises x64 Python/Node under emulation; native ARM64 application support
-is not established. Native Windows tests exercise Job Object ownership, inherited
-stdio, descendant cleanup, timeout/cancellation, command quoting, and physical
-source replay.
-
-Each platform builds distributions and checks fresh pip wheel and `uv tool` source
-installs outside the checkout. Those checks run both MCP servers, an actual `npm`
-preview, desktop/mobile form interactions, screenshot hashes, and port release.
-They invoke no model and preserve JSON receipts, test results, logs, and images.
-Hosted execution of this local upgrade is still pending; configured checks do not
-establish a passing Windows release. See [Windows verification](docs/WINDOWS_VERIFICATION.md).
-
-
-## Proof Gallery
-
-The public proof set uses owned/generated GA SMB previews plus the ACA full-page before/after.
-
-### Selected Hero / Top Crops
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/11-budget-movers-augusta_hero_top_crop.png" alt="11 Budget Movers Augusta hero top crop"><br><sub>11 Budget Movers Augusta</sub></td>
-    <td align="center"><img src="docs/images/13-peachtree-flooring-atlanta_hero_top_crop.png" alt="13 Peachtree Flooring Atlanta hero top crop"><br><sub>13 Peachtree Flooring Atlanta</sub></td>
-    <td align="center"><img src="docs/images/19-tnt-cabinets-columbus_hero_top_crop.png" alt="19 TNT Cabinets Columbus hero top crop"><br><sub>19 TNT Cabinets Columbus</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/21-henry-plumbing-savannah_hero_top_crop.png" alt="21 Henry Plumbing Savannah hero top crop"><br><sub>21 Henry Plumbing Savannah</sub></td>
-    <td align="center"><img src="docs/images/22-silverback-electric-savannah_hero_top_crop.png" alt="22 Silverback Electric Savannah hero top crop"><br><sub>22 Silverback Electric Savannah</sub></td>
-    <td align="center"><img src="docs/images/25-robins-body-paint-warner-robins_hero_top_crop.png" alt="25 Robins Body and Paint Warner Robins hero top crop"><br><sub>25 Robins Body &amp; Paint Warner Robins</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/34-proof-roofing-services-gainesville_hero_top_crop.png" alt="34 Proof Roofing Services Gainesville hero top crop"><br><sub>34 Proof Roofing Services Gainesville</sub></td>
-    <td align="center"><img src="docs/images/45-metro-storage-columbus_hero_top_crop.png" alt="45 Metro Storage Columbus hero top crop"><br><sub>45 Metro Storage Columbus</sub></td>
-    <td align="center"><img src="docs/images/47-miller-light-construction-commerce_hero_top_crop.png" alt="47 Miller Light Construction Commerce hero top crop"><br><sub>47 Miller Light Construction Commerce</sub></td>
-  </tr>
-</table>
-
-### ACA Full-Page Before / After
-
-Before: early ACA full homepage.
-
-![ACA full-page before](docs/images/aca-site50-v9-fullpage-before.png)
-
-After: later ACA homepage revision, shown for visual comparison.
-
-![ACA full-page after](docs/images/aca-site50-v22-fullpage-after.png)
-
-See the proof notes in [the case studies index](docs/case-studies/index.md).
-
-
-## Documentation
-
-- [Workflow and client configs](docs/FRONTEND_DESIGN_LOOP_MCP.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Historical case studies](docs/case-studies/index.md)
-- [Release checklist](docs/LAUNCH_CHECKLIST.md)
-
-Client formats are based on [Codex MCP documentation](https://developers.openai.com/codex/mcp),
-[Claude Code MCP documentation](https://code.claude.com/docs/en/mcp), and
-[OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers/).
-
-PyPI remains the published installation channel (`pipx install frontend-design-loop-mcp`),
-but that command installs the published version, not these unreleased local changes.
-Registry metadata is tracked in [server.json](server.json); no publication is part
-of this upgrade.
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Prior design examples](docs/GALLERY.md) · [Registry metadata](server.json) · [MIT license](LICENSE)

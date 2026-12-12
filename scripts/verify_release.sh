@@ -176,10 +176,10 @@ EOF
     PATH="$tmp_fake_bin:$tmp_pipx_bin:$PATH" \
     "$tmp_pipx_bin/frontend-design-loop-setup" --install-all-detected-clients --skip-client claude --doctor
 
-  grep -q "frontend-design-loop-mcp" "$tmp_home/.codex/config.toml"
-  grep -q "frontend-design-loop-mcp" "$tmp_home/.gemini/settings.json"
-  grep -q "frontend-design-loop-mcp" "$tmp_home/.factory/mcp.json"
-  grep -q "frontend-design-loop-mcp" "$tmp_home/.config/opencode/opencode.json"
+  grep -q "frontend-design-toolkit" "$tmp_home/.codex/config.toml"
+  grep -q "frontend-design-toolkit" "$tmp_home/.gemini/settings.json"
+  grep -q "frontend-design-toolkit" "$tmp_home/.factory/mcp.json"
+  grep -q "frontend-design-toolkit" "$tmp_home/.config/opencode/opencode.json"
 }
 
 wheel_smoke

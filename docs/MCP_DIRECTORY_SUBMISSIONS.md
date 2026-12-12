@@ -1,17 +1,15 @@
-> Historical submission copy. This local upgrade is unpublished. Review and update
-> these snippets against the final release before any separately authorized submission.
-> The recommended new workflow is the host-agent toolkit; explicit automated loop
-> remains available. See README.md for current local installation and limitations.
+# Historical directory copy for 1.0.0
 
-# MCP Directory Submission Copy
-
-Use this file as the source of truth for listing `frontend-design-loop-mcp` on MCP directories.
+The examples below describe the 1.0.0 automated server. For 1.1.0 use the
+[current installation instructions](../README.md#first-run) and
+[migration guide](UPGRADE_INTERFACES.md). Check the published package before
+updating directories. The older install commands below can write client settings.
 
 ## Canonical Repo
 
 - Repo: `https://github.com/alexalexalex222/frontend-design-loop-mcp`
 - Official registry metadata source: tracked in `server.json` at the repo root
-- Current public install:
+- Original PyPI install:
 
 ```bash
 pipx install frontend-design-loop-mcp

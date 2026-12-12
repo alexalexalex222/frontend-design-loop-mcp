@@ -31,7 +31,9 @@ def _viewports(values: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
     result = []
     for item in values:
         label = str(item.get("label", "desktop"))
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", label) or label in seen:
+        # Reserve all derived stems on case-insensitive filesystems too.
+        stems = {label.casefold() + suffix for suffix in ("", "-interaction", "-viewport")}
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", label) or seen.intersection(stems):
             raise ValueError(
                 "Viewport labels must be unique safe filenames (letters, digits, _ and -)"
             )
@@ -39,8 +41,21 @@ def _viewports(values: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
         if not (200 <= width <= 4096 and 200 <= height <= 4096):
             raise ValueError("Viewport dimensions must be in 200..4096")
         result.append({"label": label, "width": width, "height": height})
-        seen.add(label)
+        seen.update(stems)
     return result
+
+
+def _combined_status(entries) -> str:
+    statuses = {entry["status"] for entry in entries}
+    return next((s for s in ("error", "failed", "uncertain") if s in statuses), "passed")
+
+
+async def _overflow(page: Any, state: str) -> dict[str, Any]:
+    sizes = await page.evaluate(
+        "({documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth})"
+    )
+    failed = sizes["documentWidth"] > sizes["viewportWidth"] + 1
+    return {"state": state, "status": "failed" if failed else "passed", **sizes}
 
 
 async def _interaction(page: Any, step: dict[str, Any], timeout_ms: int) -> dict[str, Any]:
@@ -250,6 +265,7 @@ async def capture_evidence(
                         manifest["screenshots"].append(
                             _shot(fold, viewport, "initial_viewport", False)
                         )
+                    widths = [await _overflow(page, "initial")]
                     if steps:
                         checks["interactions"]["status"] = "passed"
                         for step in steps:
@@ -281,15 +297,10 @@ async def capture_evidence(
                         manifest["screenshots"].append(
                             _shot(final, viewport, "after_interactions", capture_full)
                         )
-                    overflow = await page.evaluate(
-                        "({documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth})"
-                    )
-                    checks["overflow"] = {
-                        "status": "failed"
-                        if overflow["documentWidth"] > overflow["viewportWidth"] + 1
-                        else "passed",
-                        **overflow,
-                    }
+                        widths.append(await _overflow(page, "after_interactions"))
+                    # Retain both measurements and expose the worst one to existing callers.
+                    widest = max(widths, key=lambda w: w["documentWidth"] - w["viewportWidth"])
+                    checks["overflow"] = {**widest, "measurements": widths}
                     broken_images = await page.evaluate(
                         "Array.from(document.images).filter(i => i.complete && !i.naturalWidth).map(i => i.src)"
                     )
@@ -314,11 +325,7 @@ async def capture_evidence(
                         "status": "failed" if navigation_errors else "passed",
                         "errors": list(navigation_errors),
                     }
-                    record["status"] = (
-                        "failed"
-                        if any(c["status"] == "failed" for c in checks.values())
-                        else "passed"
-                    )
+                    record["status"] = _combined_status(checks.values())
                 except Exception as exc:
                     record.update(status="error", error=redact_sensitive_text(str(exc))[:2000])
                     for name in ("console", "navigation", "overflow"):
@@ -328,10 +335,7 @@ async def capture_evidence(
                     await page.close()
         finally:
             await browser.close()
-    statuses = [record["status"] for record in manifest["viewports"]]
-    manifest["status"] = (
-        "error" if "error" in statuses else "failed" if "failed" in statuses else "passed"
-    )
+    manifest["status"] = _combined_status(manifest["viewports"])
     manifest_path = capture_dir / "manifest.json"
     manifest["manifest_path"] = str(manifest_path)
     manifest["out_dir"] = str(capture_dir)

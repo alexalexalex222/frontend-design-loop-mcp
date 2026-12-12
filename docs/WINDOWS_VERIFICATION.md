@@ -38,19 +38,12 @@ results, logs, and screenshots, including evidence from failed attempts.
 
 ## Current evidence and remaining acceptance
 
-The checker has passed on macOS against clean pip wheel and `uv tool` source
-installs of the 1.1.0 upgrade. Hosted checks now run on the
-[verification branch](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/workflows/ci.yml?query=branch%3Acodex%2Ffrontend-loop-1.1-windows).
-Use the result for the exact candidate commit; an older green run does not verify
-later changes. Failed attempts retain their platform receipts and diagnostics.
+The [October 6 run](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/runs/37423880131) passed all 19 jobs at commit `6ec1993`.
+The portability matrix covered 13 combinations, including Windows 11 on ARM
+running x64 Python and Node under emulation. For later revisions, check the
+workflow result for the exact commit.
 
-Before declaring Windows support verified, run the prepared workflow against the
-exact candidate, fix observed failures, and retain passing native receipts.
-Before release, also verify setup and one normal workflow in a supported desktop
-MCP client with standard user permissions. Hosted runners run with elevated
-permissions and cannot establish every desktop client's launch configuration,
-login flow, restrictive corporate policy, or antivirus behavior. Real model
-authentication/inference remains a separate opt-in check.
-
-The upgrade is on the verification branch and has not been published as a package
-release. These checks do not activate a desktop client or change its accounts.
+Hosted runners use elevated permissions. Before release, check setup and a
+normal workflow in a supported desktop MCP client as a standard Windows user.
+Desktop restrictions, local account setup, native ARM64 binaries and live
+model inference remain outside the hosted checks.

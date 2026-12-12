@@ -194,6 +194,26 @@ def manifest(root, label):
     return target
 
 
+@pytest.mark.parametrize("check,status", [("requests", "failed"), ("readiness", "uncertain")])
+async def test_capture_problems_cannot_be_overruled_by_a_high_score(tmp_path, monkeypatch, check, status):
+    candidate = manifest(tmp_path / "candidate", "desktop")
+    data = json.loads(candidate.read_text())
+    data["viewports"] = [{"label": "desktop", "checks": {check: {"status": status}}}]
+    candidate.write_text(json.dumps(data))
+
+    class Judge:
+        async def complete_with_vision(self, *args, **kwargs):
+            return CompletionResponse(content=json.dumps(assessed(9.8)), model="fixture")
+
+    monkeypatch.setattr(core.ProviderFactory, "get", lambda *a: Judge())
+    result = await review_evidence(
+        manifest_path=candidate, goal="Fixture", provider_name="codex_cli",
+        model="fixture", effort="high", threshold=8,
+    )
+    assert not result["eligible"]
+    assert any(check in reason for reason in result["report"]["blockers"])
+
+
 @pytest.mark.asyncio
 async def test_toolkit_review_labels_baseline_indices_and_rejects_stale_image(
     tmp_path, monkeypatch

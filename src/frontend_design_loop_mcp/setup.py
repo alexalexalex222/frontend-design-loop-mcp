@@ -56,30 +56,23 @@ def _check_playwright_ready() -> tuple[bool, str]:
 
     try:
         with sync_playwright() as playwright:
-            executable = Path(playwright.chromium.executable_path)
-            if executable.exists():
-                browser = playwright.chromium.launch(headless=True, timeout=10000)
-                try:
-                    page = browser.new_page()
-                    page.set_content("<!doctype html><title>Setup check</title>")
-                    if page.title() != "Setup check":
-                        raise RuntimeError("Chromium did not complete its readiness check")
-                finally:
-                    browser.close()
+            # Headless-only Playwright installs lack the full Chrome binary.
+            # Probe the same launch path used by capture_screenshots.
+            browser = playwright.chromium.launch(headless=True, timeout=10000)
+            try:
+                page = browser.new_page()
+                page.set_content("<!doctype html><title>Setup check</title>")
+                if page.title() != "Setup check":
+                    raise RuntimeError("Chromium did not complete its readiness check")
+            finally:
+                browser.close()
     except Exception as exc:  # pragma: no cover - defensive check
         return (
             False,
             f"Playwright Chromium check failed: {exc}. Run 'frontend-design-loop-setup'.",
         )
 
-    if executable.exists():
-        return (True, f"Playwright Chromium launched successfully at {executable}")
-
-    return (
-        False,
-        f"Playwright Chromium is not installed for this environment (expected {executable}). "
-        "Run 'frontend-design-loop-setup'.",
-    )
+    return (True, "Playwright Chromium launched and rendered a test page.")
 
 
 def _doctor_check(name: str, ok: bool, detail: str = "") -> bool:

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from frontend_design_loop_core.config import load_config
-from frontend_design_loop_core.evidence import validate_visual_report, visual_verdict
+from frontend_design_loop_core.evidence import capture_blockers, validate_visual_report, visual_verdict
 from frontend_design_loop_core.providers.base import Message, ProviderFactory
 from frontend_design_loop_core.utils import extract_json_strict
 
@@ -99,13 +99,7 @@ async def review_evidence(
         timeout_s=300,
     )
     report = validate_visual_report(extract_json_strict(response.content))
-    for view in candidate["capture_checks"] or []:
-        for name, check in view.get("checks", {}).items():
-            if (
-                name in {"interactions", "http", "console", "images", "navigation", "overflow"}
-                and check.get("status") == "failed"
-            ):
-                report["blockers"].append(f"Captured {name} check failed at {view.get('label')}")
+    report["blockers"].extend(capture_blockers(candidate["capture_checks"] or []))
     if baseline and report.get("baseline_comparison") == "worse":
         report["blockers"].append("Reviewer found a baseline regression")
     passed, score = visual_verdict(report, threshold)
