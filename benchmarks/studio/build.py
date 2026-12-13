@@ -79,7 +79,14 @@ async def attempt(root, previous, key, arm, slug, stage, timeout_s=600):
             " These are your first attempt. Here are its measured browser results: "
             + (ref / "checks.json").read_text()
         )
-        evidence += " Evaluate the design against the original brief. Improve it if useful. Return KEEP alone to retain it unchanged."
+        size = len(source.encode("utf-8"))
+        evidence += (
+            f" The current document is {size:,} UTF-8 bytes. The hard limit is under 30,000."
+            f" At least {max(0, size - 29999):,} bytes must come out."
+            " Preserve verified behavior. Resolve failed requirements first. Check every new"
+            " detail against the supplied facts. Leave margin for estimation error."
+            " Improve the design where useful. Return KEEP alone to retain it unchanged."
+        )
         photos += [root / "inputs" / slug / "desktop.png", root / "inputs" / slug / "phone.png"]
         evidence += " The final two images show the original desktop and phone."
     ask = f"""{info.brief()}

@@ -85,9 +85,18 @@ def make_pages(dest, data, results):
                         "Supplemental result with late returns, excluded from ten-minute totals.",
                         "",
                     ]
-                rows += [f"**Visual review · {text(j['choice'])}**  ", text(j["reason"]), ""]
+                rows += [f"**Visual review · {text(j['choice'])}**", "", text(j["reason"]), ""]
                 if j.get("facts"):
-                    rows += ["**Claims flagged by the reviewer**  ", text(j["facts"]), ""]
+                    rows += [
+                        "**Reviewer flags**",
+                        "",
+                        text(j["facts"]),
+                        "",
+                        "**Source check**",
+                        "",
+                        text(d["sourceNote"]),
+                        "",
+                    ]
             else:
                 rows += ["No complete visual verdict.", ""]
             rows += ["</details>", ""]
@@ -130,10 +139,10 @@ def make_pages(dest, data, results):
     rows += [
         "The additional replay checks live-region markup, native controls and changing output text. "
         "Neither table verifies every claim, establishes human preference or measures conversion. "
-        "The second table includes the first. Three Fable groups could continue to 1,200 seconds after early timeouts. "
+        "The second table includes the first. Three Fable groups and two Astra groups could continue to 1,200 seconds after early timeouts. "
         "No timed-out attempt was regenerated to fill a gap.",
         "",
-        "[Test protocol and limitations](../../benchmarks/studio/README.md) · [Totals](totals.json) · [Trial data](data.js)",
+        "[Neon storefront follow-up](followup.md) · [Test protocol and limitations](../../benchmarks/studio/README.md) · [Totals](totals.json) · [Trial data](data.js)",
         "",
     ]
     save(dest / "README.md", "\n".join(rows))

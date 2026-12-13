@@ -102,7 +102,14 @@ which gates are required from the actual task, not from the absence of failures.
 
 ## Screenshots, focused interactions, and evidence
 
-Capture baseline and candidate using consistent viewport definitions. Example:
+Capture baseline and candidate using consistent viewport definitions.
+The browser waits for finite CSS transitions and Web Animations before measuring
+the initial and final layouts. The wait is capped at 2.5 seconds or the configured
+timeout, whichever is shorter. Unsettled motion is recorded as uncertain.
+Paused and infinite animations do not hold the capture open. Use explicit
+assertions for app-specific asynchronous content. A still cannot verify motion.
+
+Example capture settings
 
 ```json
 {

@@ -13,19 +13,36 @@ invitation. A visitor can choose the Moon or a double star. The start time
 and arrival time differ by ten minutes. The design has to make both choices
 clear on a phone.
 
-![Three actual phone captures showing the starting invitation, illustrated design and selection markers after review.](examples/north-window/progression.png)
+![Phone captures showing the original, a first design and the selected revision with a highlighted arrival time.](examples/north-window/decision.png)
 
-In one automated run the visual reviewer liked the illustrations but questioned
-whether people would recognize them as controls. A revision added selection
-markers. The anonymous comparison favored the revision. Both states scored
-8/10. [Inspect the source, tradeoffs and working result](examples/north-window/README.md).
+Both initial designs and their revisions scored **8/10**. One revision made
+the arrival time easier to distinguish. The other rendered 380 pixels wide on
+a 375-pixel phone. The loop kept the first revision and rolled the second back.
+Replaying the patches also exposed a screenshot taken during a transition.
+[See the evidence and try both finalists](examples/north-window/README.md).
 
 ### Do the prompts help?
 
-Use the [comparison harness](benchmarks/studio/README.md) to compare a direct
-prompt, the prior playbooks and the new ones across five working briefs. The
-harness isolates the first-pass playbook text. North Window exercises the
-automated planner, editor, reviewer and patch delivery.
+[Choose between the results](docs/study/README.md) for a storefront, print
+portfolio, incident queue, field essay and wave mixer. Each brief went to four
+model routes, with three versions of the instructions. The comparison includes
+direct wins, failures and missed constraints. Open `docs/study/index.html` from
+the clone for a blind viewer with phone, desktop and after-action images.
+No install or model account is needed to view the evidence.
+
+Within ten minutes, six of the twenty groups returned all three pages.
+The visual reviewers preferred V2 four times and the direct prompt twice.
+**All four V2 preferences exceeded the source-size limit.** Across twenty
+attempts per method, four V2 pages, five prior-toolkit pages and three direct
+pages met both the browser checks and the size limit within that time.
+Including late returns, 38 of 60 attempts produced a page and 22 timed out.
+Across ten complete groups, V2 earned five preferences, direct prompting four
+and the prior toolkit one. The [results](docs/study/README.md) and
+[storefront follow-up](docs/study/followup.md) show why visual preference
+and meeting the brief need separate checks.
+
+This [study](benchmarks/studio/README.md) isolates the first-pass playbook text.
+North Window exercises the automated planner, editor, reviewer and patch delivery.
 
 ## First run
 

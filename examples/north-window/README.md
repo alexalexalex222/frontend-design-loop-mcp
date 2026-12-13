@@ -8,9 +8,55 @@ Open [initial.html](initial.html) and [index.html](index.html) from a local clon
 Choose the Moon, switch to the double stars, then go back. The two files run
 offline. No booking is made.
 
-![The same selected session in three versions](progression.png)
+![The same selected session in three versions](decision.png)
 
-## What the automated loop actually changed
+## Which change was worth keeping?
+
+Fable 5.2 proposed two approaches, a pair of eyepieces and a timeline of both
+sessions. Opus 5.5 built them in separate worktrees. The designs converged more
+than the plans suggested. Both use circular telescope views. The second also
+uses a scaled timeline, a rooftop silhouette and a different desktop layout.
+
+| | First approach | Second approach |
+| --- | --- | --- |
+| Result to try | [Selected page](index.html) | [Other finalist](horizon.html) |
+| Opening on a phone | [Eyepieces](captures/settled-arrival-mobile.png) | [Timeline](captures/settled-horizon-mobile.png) |
+| After choosing Double stars | [Phone](captures/settled-arrival-mobile-interaction.png) · [Desktop](captures/settled-arrival-desktop-interaction.png) | [Phone](captures/settled-horizon-mobile-interaction.png) · [Desktop](captures/settled-horizon-desktop-interaction.png) |
+| Delivered size | 5,017 bytes | 5,624 bytes |
+
+The original text, two first attempts and two revisions were captured at
+375 × 812 and 1280 × 820. The two first attempts and their revisions all
+scored **8/10**. They led to two different decisions.
+
+- **Keep the first revision.** It separated the start and arrival times on
+  different lines and highlighted the selected view. The reviewer preferred it
+  over the [first version](captures/eyepieces-mobile-interaction.png).
+- **Roll the second revision back.** Its [phone layout](captures/overflow-mobile-interaction.png)
+  measured 380 pixels across in a 375-pixel viewport, both before and after
+  selection. The controller restored the previous code and images.
+
+An anonymous comparison preferred the first approach. We applied both patches
+to fresh copies and replayed the choices at 320, 375, 768 and 1280 pixels.
+A timing error surfaced during that replay. The timeline's
+[original capture](captures/horizon-mobile-interaction.png) was taken during
+a 300 ms transition. The [settled capture](captures/settled-horizon-mobile-interaction.png)
+shows the actual gold selection. The capture tool now waits for finite motion
+with a bounded timeout. A new anonymous comparison of both final pages still
+preferred the first for its clearer arrival time.
+
+[Render hashes, overflow measurements, comparisons and replay evidence](final.json)
+
+These are requests for xhigh effort. The Claude CLI confirmed the builder and
+planner model IDs. We requested Astra 6.3 for review. The CLI did not confirm
+the served reviewer model or effective effort. The recommendations are model
+opinions. The browser checks establish behavior on these paths. We did not test
+visitor recall or booking completion.
+
+## Earlier pilot
+
+![First pilot, including the selection markers](progression.png)
+
+[Try the earlier result](pilot.html).
 
 The source invitation worked. Its text-only buttons gave little sense of
 what someone would see through the eyepiece. The first design illustrated

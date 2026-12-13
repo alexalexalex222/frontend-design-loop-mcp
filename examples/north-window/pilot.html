@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>North Window</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100svh;display:flex;padding:0 20px 150px;color:#ece7da;font:16px/1.45 ui-serif,Georgia,serif;background:linear-gradient(#0000 calc(100% - 64px),#2b3452 0 calc(100% - 61px),#090d1a 0),linear-gradient(#04060d,#18213f)}
+main{margin:auto;width:100%;max-width:400px;display:grid;gap:28px}
+h1{font-weight:400;font-size:clamp(42px,12vw,84px);line-height:1;letter-spacing:-.02em}
+header p{color:#a9b0c8;font-size:15px;margin-top:12px}
+p+p{max-width:36ch}
+.d,span,#answer{font-family:ui-monospace,Menlo,Consolas,monospace}
+.d{color:#f2c879;font-size:13px}
+.p{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{font:inherit;color:#c9cee0;background:none;border:0;padding:0;cursor:pointer;display:grid;justify-items:center;gap:12px;border-radius:14px}
+svg{display:block}
+button svg{width:100%;max-width:240px;border-radius:50%;box-shadow:0 0 0 1px #2e3756}
+span{max-width:12.5ch;font-size:14px;line-height:1.4;text-align:center}
+span::first-line{font-weight:700}
+span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:1.5px solid;border-radius:50%;vertical-align:-.06em}
+[aria-pressed=true] span::before{background:radial-gradient(currentColor 50%,#0000 56%)}
+button:focus-visible{outline:2px solid #f2c879;outline-offset:6px}
+[aria-pressed=true]{color:#f2c879}
+[aria-pressed=true] svg{box-shadow:0 0 0 2px #f2c879,0 0 48px #f2c87933}
+.on [aria-pressed=false]{color:#8f97b3}
+.on [aria-pressed=false] svg{opacity:.3}
+@media(hover:hover){[aria-pressed=false]:hover svg{opacity:1;box-shadow:0 0 0 1px #f2c879}}
+#answer{--f:clamp(40px,11.5vw,72px);min-height:calc(var(--f)*2.2 + 20px);border-top:1px dashed #2e3756;padding-top:16px;color:#a9b0c8;font-size:15px}
+.on #answer{font-size:var(--f);font-weight:600;line-height:1.1;padding-right:calc(100% - 8.4ch);color:#f2c879}
+.on #answer::first-line{font-size:.45em;line-height:1.5;font-weight:400;color:#a9b0c8}
+.t{position:absolute;bottom:64px;right:7vw;width:clamp(76px,10vw,128px)}
+@media(min-width:760px){body{padding:0 6vw 120px}main{max-width:1060px;grid-template-columns:1fr 1.2fr;column-gap:7vw;align-items:center}header{grid-row:span 2}.p{gap:28px}span{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){button svg{transition:opacity .4s,box-shadow .4s}}
+</style>
+<main><header><h1>North Window</h1><p class="d">November 14 · Rooftop telescope night</p>
+<p>Choose a free 20-minute session. Arrive 10 minutes early. Telescope and step-free access provided. Local preview only.</p></header>
+<div class="p"><button id="early" onclick="choose('7:20 PM','7:10 PM')" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#03050b"/><circle cx="46" cy="50" r="36" fill="#131929"/><path d="M46 14a36 36 0 0 1 0 72a10 36 0 0 0 0-72" fill="#e9e1cd"/><g fill="#9c927f"><circle cx="61" cy="34" r="3.5"/><circle cx="64" cy="52" r="4.5"/><circle cx="60" cy="66" r="2.5"/></g><g fill="#cdc4b0"><circle cx="70" cy="43" r="2"/><circle cx="68" cy="74" r="3"/><circle cx="75" cy="60" r="1.6"/><ellipse cx="71" cy="34" rx="4" ry="6"/></g><g fill="#e9e1cd"><circle cx="52" cy="40" r=".9"/><circle cx="52.6" cy="61" r=".7"/></g></svg><span>7:20 PM · Moon detail</span></button>
+<button id="late" onclick="choose('8:40 PM','8:30 PM')" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#03050b"/><g fill="#8a92b2"><circle cx="22" cy="30" r=".8"/><circle cx="79" cy="25" r=".6"/><circle cx="30" cy="77" r=".7"/><circle cx="72" cy="80" r=".9"/><circle cx="86" cy="57" r=".5"/><circle cx="14" cy="54" r=".6"/></g><g fill="#ffd28a"><circle cx="45" cy="47" r="10" opacity=".1"/><circle cx="45" cy="47" r="5.5" opacity=".3"/><circle cx="45" cy="47" r="3" fill="#fff4de"/></g><g fill="#9dbbff"><circle cx="58" cy="55" r="7" opacity=".1"/><circle cx="58" cy="55" r="3.8" opacity=".3"/><circle cx="58" cy="55" r="2" fill="#eef3ff"/></g></svg><span>8:40 PM · Double stars</span></button></div>
+<p id="answer" aria-live="polite">Choose a session</p></main>
+<svg class="t" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#03050b"><path d="M60 57 42 100M60 57 78 100M60 57v43" stroke-width="3"/><path d="M80 72 30.4 32" stroke-width="10"/><path d="M31.6 33 17 21.2" stroke-width="13"/><path d="M83 68 34 28.5" stroke="#6f7aa0" stroke-opacity=".6" stroke-width=".8"/></svg>
+<script>function choose(time,arrival){document.querySelector('#answer').textContent=time+' · Arrive '+arrival}</script>
+<script>var b=document.querySelectorAll('button');b.forEach(x=>x.addEventListener('click',()=>{document.body.className='on';b.forEach(y=>y.setAttribute('aria-pressed',y==x))}))</script></html>

@@ -1,0 +1,61 @@
+{
+  "attempts": 60,
+  "within_600s": {
+    "reviewed": 6,
+    "methods": {
+      "direct": {
+        "returned": 8,
+        "flow": 8,
+        "audit": 8,
+        "audit_and_bytes": 3,
+        "preferences": 2,
+        "preferences_with_audit_and_bytes": 1
+      },
+      "prior": {
+        "returned": 9,
+        "flow": 9,
+        "audit": 9,
+        "audit_and_bytes": 5,
+        "preferences": 0,
+        "preferences_with_audit_and_bytes": 0
+      },
+      "v2": {
+        "returned": 9,
+        "flow": 9,
+        "audit": 9,
+        "audit_and_bytes": 4,
+        "preferences": 4,
+        "preferences_with_audit_and_bytes": 0
+      }
+    }
+  },
+  "including_late": {
+    "reviewed": 10,
+    "methods": {
+      "direct": {
+        "returned": 12,
+        "flow": 12,
+        "audit": 12,
+        "audit_and_bytes": 7,
+        "preferences": 4,
+        "preferences_with_audit_and_bytes": 3
+      },
+      "prior": {
+        "returned": 13,
+        "flow": 13,
+        "audit": 13,
+        "audit_and_bytes": 9,
+        "preferences": 1,
+        "preferences_with_audit_and_bytes": 1
+      },
+      "v2": {
+        "returned": 13,
+        "flow": 13,
+        "audit": 13,
+        "audit_and_bytes": 8,
+        "preferences": 5,
+        "preferences_with_audit_and_bytes": 1
+      }
+    }
+  }
+}

@@ -162,6 +162,16 @@ def export(root, dest):
                         title=case.name,
                         brief=case.goal,
                         facts=case.content,
+                        sourceNote=(
+                            f"The original supplied the name {case.name}. "
+                            + {
+                                "saas": "The working fixture starts with all three unassigned. Its assignment button assigns Export delay to the current user and the other two stay unassigned.",
+                                "folio": "The source identifies the artist and the two processes. It gives no edition numbers or detailed carving instructions.",
+                                "shop": "The input specifies two glaze names and prices, capacity and hand throwing. It gives no exact color, height, clay body or firing process.",
+                                "story": "The source specifies Jo Finch and three timed observations. Other narrative details are additions.",
+                                "mixer": "Lab 12 is the original title. The fixture defines phase and amplitude changes but contains no rendered wave plot.",
+                            }[slug]
+                        ),
                         original=original,
                         action=case.checks[0][0],
                         review_error=v.get("error"),

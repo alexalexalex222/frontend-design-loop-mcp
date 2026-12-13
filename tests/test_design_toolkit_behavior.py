@@ -222,3 +222,33 @@ async def test_capture_does_not_mutate_input_styles_during_client_startup(tmp_pa
         assert len(manifest["screenshots"]) == 6
     finally:
         assert (await preview.preview_stop(pid=started["pid"]))["ok"]
+
+
+async def test_motion_settles_before_measuring_interaction_overflow(tmp_path):
+    (tmp_path / "index.html").write_text("""<!doctype html>
+<style>body{margin:0}#bar{width:200px;height:5px;transition:width .5s}
+body.open #bar{width:420px}button{animation:pulse 10s infinite}
+@keyframes pulse{to{opacity:.97}}</style>
+<button onclick="document.body.classList.add('open')">Choose</button><div id="bar"></div>
+""")
+    started = await preview.preview_start(
+        command=[sys.executable, str(Path(__file__).resolve().parents[1] / "scripts" / "preview_fixture.py"),
+                 "{port}", "--bind", "127.0.0.1"],
+        cwd=tmp_path, wait_timeout_s=10,
+    )
+    try:
+        assert started["status"] == "passed", started
+        result = await screenshots.capture_evidence(
+            url=started["url"], out_dir=tmp_path / "proof",
+            viewports=[{"label": "phone", "width": 375, "height": 812}],
+            interactions=[{"action": "click", "selector": "button"}],
+            timeout_ms=10000,
+        )
+        checks = result["viewports"][0]["checks"]
+        assert checks["initial_motion"]["status"] == "passed"
+        assert checks["interaction_motion"]["status"] == "passed"
+        assert checks["overflow"]["measurements"][0]["status"] == "passed"
+        assert checks["overflow"]["measurements"][1]["documentWidth"] == 420
+        assert result["status"] == "failed"
+    finally:
+        await preview.preview_stop(pid=started["pid"])

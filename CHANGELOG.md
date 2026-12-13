@@ -6,7 +6,9 @@
 - Require evidence of a gain when comparing against a baseline. Matching pixel states, ties, regressions and missing comparisons keep the original. The new compare_designs tool asks an explicitly selected reviewer to compare anonymized options.
 - The visual review schema adds gain and next_experiment. See docs/UPGRADE_INTERFACES.md for call budgets and migration.
 - Support Fable 5.2, verify Claude image reads using verbose native events and add an opt-in Antigravity route for cleared Gemini 4 Neon tasks.
-- Add a reproducible five-brief comparison of the host playbooks.
+- Add a reproducible five-brief comparison of the host playbooks and the North Window automated example.
+- Let finite motion settle before checking overflow or comparing a changed state. Preserve an uncertain outcome when the page keeps moving.
+- Expose a per-call deadline for native editors and handle a macOS process exit race during CLI checks.
 
 ## 1.1.0 (previous source revision)
 

@@ -1,0 +1,504 @@
+{
+  "attempts": {
+    "0": {
+      "file": "index.html",
+      "sha256": "9ea9683993bc22133da77c470262c8e82335f50af86f2147ed49a72d21d23590",
+      "bytes": 5017,
+      "retained": "v1",
+      "captures": {
+        "v0": {
+          "status": "passed",
+          "renders": [
+            {
+              "file": "captures/eyepieces-mobile.png",
+              "sha256": "43e67346c8fc937ceede70961276b8977f50983a5641923523a5819e1c7ea5b2",
+              "state": "initial",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/eyepieces-mobile-interaction.png",
+              "sha256": "24e5197517d6472384c3ac34a6541a1059679b56f4cdb2565fe44f06f71afd45",
+              "state": "after_interactions",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/eyepieces-desktop.png",
+              "sha256": "9e95028a12eaf7e4b8bc4d212c46f06046cfe88d65a5978cf180e7be2673564e",
+              "state": "initial",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            },
+            {
+              "file": "captures/eyepieces-desktop-interaction.png",
+              "sha256": "5f120f6148ba48e58b1d6cb781e0d1cbc17b69b50c31675d19b47251ed5e344b",
+              "state": "after_interactions",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            }
+          ],
+          "overflow": [
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 375,
+              "viewportWidth": 375,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                }
+              ]
+            },
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 1280,
+              "viewportWidth": 1280,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                }
+              ]
+            }
+          ]
+        },
+        "v1": {
+          "status": "passed",
+          "renders": [
+            {
+              "file": "captures/arrival-mobile.png",
+              "sha256": "139e3493cf3ec91a2a6387346386d9aabc1557fd268ec2e4d3f5fda2ca5d2254",
+              "state": "initial",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/arrival-mobile-interaction.png",
+              "sha256": "2fe5c735f24b53b9b61cd50642b8c849731e1f898642d4763add9b7aa3d8563b",
+              "state": "after_interactions",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/arrival-desktop.png",
+              "sha256": "dc0e2f698f1c1c78cfab938123cec83d8bf3f7f98d0df0df4fb14a6658c5857b",
+              "state": "initial",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            },
+            {
+              "file": "captures/arrival-desktop-interaction.png",
+              "sha256": "1d92e731323bfc8dc3f7806dc20ba75a403bb1533d467010c208ef14503ad83e",
+              "state": "after_interactions",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            }
+          ],
+          "overflow": [
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 375,
+              "viewportWidth": 375,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                }
+              ]
+            },
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 1280,
+              "viewportWidth": 1280,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "delivery_fingerprints_match": true
+    },
+    "1": {
+      "file": "horizon.html",
+      "sha256": "0f728bba96feacba7bc1c1d8affddc976b9ec5a8ef138247098a6bf440428f90",
+      "bytes": 5624,
+      "retained": "v0",
+      "captures": {
+        "v0": {
+          "status": "passed",
+          "renders": [
+            {
+              "file": "captures/horizon-mobile.png",
+              "sha256": "b4238df3286fe56bc886c91bb8c4fc00c67b0f23a3f2b2efbd74a8d39b384818",
+              "state": "initial",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/horizon-mobile-interaction.png",
+              "sha256": "f94faf542f79951c487964772e4cb4369ddc7656de69d544f31cb1ef25e2c670",
+              "state": "after_interactions",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                375,
+                812
+              ]
+            },
+            {
+              "file": "captures/horizon-desktop.png",
+              "sha256": "5a4679a61b4f7729bc2ecb87bd8ddd310f4e1bbc4ff6d4e14074917282eff791",
+              "state": "initial",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            },
+            {
+              "file": "captures/horizon-desktop-interaction.png",
+              "sha256": "9fd7c941fd348dcf3fc06d348532f0eba26b7df945de8830f1e4db3a8e28c602",
+              "state": "after_interactions",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            }
+          ],
+          "overflow": [
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 375,
+              "viewportWidth": 375,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 375,
+                  "viewportWidth": 375
+                }
+              ]
+            },
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 1280,
+              "viewportWidth": 1280,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                }
+              ]
+            }
+          ]
+        },
+        "v1": {
+          "status": "failed",
+          "renders": [
+            {
+              "file": "captures/overflow-mobile.png",
+              "sha256": "c446dc1f213f58bc60f2d44f601242f6812dd6059e3c3a43708502b7d9445e61",
+              "state": "initial",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                380,
+                812
+              ]
+            },
+            {
+              "file": "captures/overflow-mobile-interaction.png",
+              "sha256": "a755741ae96e57e2c88bf9b815c99313e1845b472ee063f746f43582449ccad1",
+              "state": "after_interactions",
+              "viewport": [
+                375,
+                812
+              ],
+              "image": [
+                380,
+                812
+              ]
+            },
+            {
+              "file": "captures/overflow-desktop.png",
+              "sha256": "a1b62fd9391afb99abdaf73f4e9193eefea569393b6d9430b99833b8f6dacf44",
+              "state": "initial",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            },
+            {
+              "file": "captures/overflow-desktop-interaction.png",
+              "sha256": "4d486f9d862ade98b23d5c41bd4062813a65682144661511eee677e06a6e133e",
+              "state": "after_interactions",
+              "viewport": [
+                1280,
+                820
+              ],
+              "image": [
+                1280,
+                820
+              ]
+            }
+          ],
+          "overflow": [
+            {
+              "state": "initial",
+              "status": "failed",
+              "documentWidth": 380,
+              "viewportWidth": 375,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "failed",
+                  "documentWidth": 380,
+                  "viewportWidth": 375
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "failed",
+                  "documentWidth": 380,
+                  "viewportWidth": 375
+                }
+              ]
+            },
+            {
+              "state": "initial",
+              "status": "passed",
+              "documentWidth": 1280,
+              "viewportWidth": 1280,
+              "measurements": [
+                {
+                  "state": "initial",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                },
+                {
+                  "state": "after_interactions",
+                  "status": "passed",
+                  "documentWidth": 1280,
+                  "viewportWidth": 1280
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "delivery_fingerprints_match": true
+    }
+  },
+  "final": {
+    "order": [
+      0,
+      1
+    ],
+    "vote": {
+      "choice": "A",
+      "case_a": "The detailed lunar craters and paired stars give newcomers distinct previews of each experience. On both screen sizes, the selected view gains a gold ring and label while the alternative dims. The arrival time stands out in large gold type, clearly distinguished from the session time. The initial prompt is comparatively understated.",
+      "case_b": "The rooftop telescope silhouette, scattered stars and warm and cool illustrations give the invitation a distinctive sense of place. The desktop composition frames the event details between the two views. However, the changed state barely distinguishes the selected option, and the session and arrival times share the same muted styling. On mobile, the composition shifts upward when the answer wraps.",
+      "reason": "A better serves the brief's central priority. Visitors can immediately connect their chosen experience with the highlighted arrival time on both phone and desktop. B offers stronger rooftop atmosphere, but its visual hierarchy makes the arrival instruction less immediate. The screenshots cannot establish code size, accessibility, resource loading or announcement behavior."
+    },
+    "winner": 0,
+    "candidates": [
+      0,
+      1
+    ]
+  },
+  "selected": "index.html",
+  "settled_check": {
+    "reviewer_requested": "gpt-6.3-astra",
+    "effort_requested": "xhigh",
+    "selected": "index.html",
+    "matches": [
+      {
+        "file": "captures/settled-arrival-mobile.png",
+        "sha256": "139e3493cf3ec91a2a6387346386d9aabc1557fd268ec2e4d3f5fda2ca5d2254",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-arrival-mobile-interaction.png",
+        "sha256": "2fe5c735f24b53b9b61cd50642b8c849731e1f898642d4763add9b7aa3d8563b",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-arrival-desktop.png",
+        "sha256": "dc0e2f698f1c1c78cfab938123cec83d8bf3f7f98d0df0df4fb14a6658c5857b",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-arrival-desktop-interaction.png",
+        "sha256": "1d92e731323bfc8dc3f7806dc20ba75a403bb1533d467010c208ef14503ad83e",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-horizon-mobile.png",
+        "sha256": "b4238df3286fe56bc886c91bb8c4fc00c67b0f23a3f2b2efbd74a8d39b384818",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-horizon-mobile-interaction.png",
+        "sha256": "2287e5aac191018036b6865ab4d084d9bfcb7c8643696bf0592f35dc1d5f6246",
+        "different_pixels": 5,
+        "max_channel_delta": 1
+      },
+      {
+        "file": "captures/settled-horizon-desktop.png",
+        "sha256": "5a4679a61b4f7729bc2ecb87bd8ddd310f4e1bbc4ff6d4e14074917282eff791",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      },
+      {
+        "file": "captures/settled-horizon-desktop-interaction.png",
+        "sha256": "f099c1076d2d7fbb417c1a8a51e9300084f68032a3241f58c970ff3dc0171e0c",
+        "different_pixels": 0,
+        "max_channel_delta": 0
+      }
+    ],
+    "comparison": {
+      "order": [
+        0,
+        1
+      ],
+      "vote": {
+        "choice": "A",
+        "case_a": "The larger, more detailed lunar craters and close pair of glowing stars make the two experiences easy to picture. The choices stay together on both screen sizes. After selection, the gold outline and filled label identify the chosen session, while the brighter arrival time stands apart from the muted session time. The trailing separator looks awkward across two lines.",
+        "case_b": "The rooftop telescope, scattered stars and horizon give the invitation a stronger sense of place. Each illustration and label forms a clear visual unit, and the selected card is unmistakable. On desktop, the event description separates the choices. The equally prominent session and arrival times make the visitor read both to find when to arrive. On mobile, the composition shifts upward after selection.",
+        "reason": "B has the more distinctive setting, but A better serves the first-time visitor's two priorities. Its illustrations communicate more about the views, and its selected state makes the arrival time the clearest takeaway on both phone and desktop. The screenshots cannot establish code size, resource use, button semantics or live announcement behavior."
+      },
+      "winner": 0
+    }
+  }
+}

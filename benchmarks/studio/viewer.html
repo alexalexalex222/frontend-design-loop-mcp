@@ -100,7 +100,7 @@ function view(){
   }
   v.append(node("h2",j?("ABC".split("").includes(j.choice)?"Reviewer chose "+j.choice:"Reviewer · "+j.choice):"No complete blind verdict"));
   if(j&&d.options.some(o=>!o.onTime))v.append(node("p","Supplemental comparison with late results. Excluded from ten-minute totals.","detail bad"));
-  if(j){v.append(node("p",j.reason));if(j.facts)v.append(node("p","Claims to check · "+j.facts,"detail"));v.append(node("p","Reviewer requested · "+j.reviewer,"small"))}
+  if(j){v.append(node("p",j.reason));if(j.facts){v.append(node("p","Reviewer flags · "+j.facts,"detail"));v.append(node("p","Source check · "+d.sourceNote,"detail"))}v.append(node("p","Reviewer requested · "+j.reviewer,"small"))}
  }
 }
 rows.forEach((r,n)=>$("trial").add(new Option(String(n+1).padStart(2,"0")+" / "+r.title,n)));

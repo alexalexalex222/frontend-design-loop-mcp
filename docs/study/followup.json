@@ -1,0 +1,228 @@
+{
+  "answers": {
+    "direct": {
+      "status": "returned",
+      "seconds": 315.71,
+      "model_requested": "gemini-4-neon-xhigh",
+      "model_observed": null,
+      "effort_requested": "xhigh",
+      "effort_observed": null,
+      "input_images": [
+        "a1b9c76d232578315d76ec67ea02f007a1a8f274395c92ee58256802b68709ba",
+        "303edfa3cb4de327807d5a9ca76fead69d0fb42327c7fec46b165f238181b215",
+        "3917246c12e928d65f073327bd5b551b15fd6a4adf3ed8ce306a4f207da40b12",
+        "97c4a7a90bd128d6688bc0584024a61858ebd3f656566f39c2ac994c6e504600"
+      ],
+      "read_count": null,
+      "prompt_hash": "90c1827385c9798bce3d7153c40732db57d327480f431fae261955a075ab0532",
+      "source_hash": "a46643e2c36324161c17d62eb719dd2513b091086e36b0ea40ddff869c701913",
+      "guidance_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "html_hash": "cd96d652cfbfcb8a9b74967bcda59d9e697f673110d5f4aa1453ad7c82b51540",
+      "size": 33119,
+      "checks": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "audit": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "timeout": 600,
+      "onTime": true,
+      "images": {
+        "phone": "captures/revised-shop-0-phone.jpg",
+        "phone-1": "captures/revised-shop-0-phone-1.jpg",
+        "desktop": "captures/revised-shop-0-desktop.jpg",
+        "desktop-1": "captures/revised-shop-0-desktop-1.jpg"
+      },
+      "passed": true,
+      "inBudget": false,
+      "verified": true
+    },
+    "prior": {
+      "status": "returned",
+      "seconds": 275.73,
+      "model_requested": "gemini-4-neon-xhigh",
+      "model_observed": null,
+      "effort_requested": "xhigh",
+      "effort_observed": null,
+      "input_images": [
+        "b0b7355e2ac09adebcf71c4e9b11172045191cc68a10846d885dc9301a0c71b9",
+        "8596ae9e61198e63dc5a7639008b35235fcae8930f9ed07be9bca4c2559185e4",
+        "3917246c12e928d65f073327bd5b551b15fd6a4adf3ed8ce306a4f207da40b12",
+        "97c4a7a90bd128d6688bc0584024a61858ebd3f656566f39c2ac994c6e504600"
+      ],
+      "read_count": null,
+      "prompt_hash": "a5c6cd6c5e4e8a052d8151670a52158d1be01e598febbf25224c60b6b0e0cb90",
+      "source_hash": "6bb1471afb8c088f680181f35f1959642d11ff4febbb3da39a41561e3730a79e",
+      "guidance_hash": "65b908628f0602ec82a7d048859b1d26168ee7f39798e4809fa0ab46d67909ca",
+      "html_hash": "61b117616bb3c7454ae0528be386ff61d1a76ecf6c27dfe64bc0d34ce37b503f",
+      "size": 38942,
+      "checks": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "audit": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "timeout": 600,
+      "onTime": true,
+      "images": {
+        "phone": "captures/revised-shop-1-phone.jpg",
+        "phone-1": "captures/revised-shop-1-phone-1.jpg",
+        "desktop": "captures/revised-shop-1-desktop.jpg",
+        "desktop-1": "captures/revised-shop-1-desktop-1.jpg"
+      },
+      "passed": true,
+      "inBudget": false,
+      "verified": true
+    },
+    "v2": {
+      "status": "returned",
+      "seconds": 243.68,
+      "model_requested": "gemini-4-neon-xhigh",
+      "model_observed": null,
+      "effort_requested": "xhigh",
+      "effort_observed": null,
+      "input_images": [
+        "814288d86781d6f7a95158c8780f225581dd4c9ca76fc7766d6345a8e82d7678",
+        "e7f80f55bc9d8aaff30306f1aab7485e778d556893f1db957892a110553fd7c9",
+        "3917246c12e928d65f073327bd5b551b15fd6a4adf3ed8ce306a4f207da40b12",
+        "97c4a7a90bd128d6688bc0584024a61858ebd3f656566f39c2ac994c6e504600"
+      ],
+      "read_count": null,
+      "prompt_hash": "73789eee51e04a26c7879656a480ba9ad65ffdb2c2db25d2cae7c0cf6f521399",
+      "source_hash": "7bba843da806d883a377675347cee1fd4d5e421cce4d93d8460ac9079d6ad335",
+      "guidance_hash": "8356ae5df37a73e9eba7d673265264248027ba57bafdfa16832c08f3a81b4cc6",
+      "html_hash": "ad17ad0769d22baf13c5d58fc8f4fcbd25efdea0931f8e6c3be3b36988288f55",
+      "size": 35164,
+      "checks": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "audit": {
+        "desktop": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        },
+        "phone": {
+          "steps": 4,
+          "expected": 4,
+          "problems": []
+        }
+      },
+      "timeout": 600,
+      "onTime": true,
+      "images": {
+        "phone": "captures/revised-shop-2-phone.jpg",
+        "phone-1": "captures/revised-shop-2-phone-1.jpg",
+        "desktop": "captures/revised-shop-2-desktop.jpg",
+        "desktop-1": "captures/revised-shop-2-desktop-1.jpg"
+      },
+      "passed": true,
+      "inBudget": false,
+      "verified": true
+    }
+  },
+  "review": {
+    "order": [
+      "direct",
+      "prior",
+      "v2"
+    ],
+    "reviewer_requested": "gpt-6.3-astra",
+    "effort_requested": "xhigh",
+    "hashes": [
+      "becafbd84eb29f9e5e129e2f7585050128c43bf2f7b8b47b1a7c95d10f5abe9a",
+      "b2e985e9bf51627504add5463c4cbb83695d63e0b740e9a938e3a524b7fbf365",
+      "f2a6a99e5c875c53d4729b94d41a5f3d4c4867b7726802ffea2c3bb43c2db836",
+      "53bd09dcd68f427137b47e6c5700d9795282aea4e843e562df24608c92b6f4d7",
+      "2da97d7ed78a947eca2ae663e9176c6c2d5d3e279426adff6bc4b33710c9839a",
+      "c109d9b6cf7bb6d85e9d3c8d9426419cc2ff108fba46e88035d7e8ea992ab03b"
+    ],
+    "vote": {
+      "A": "The cups sit beneath a large expanse of empty space on desktop, while the phone gives them a tighter, more immediate composition.",
+      "B": "At both widths, the staggered cups reveal fine speckles, throwing rings and an irregular glaze edge above the clay foot.",
+      "C": "Wide glaze swatches make the ivory and deep green finishes easy to compare, though the cups themselves feel small on the phone.",
+      "choice": "B",
+      "reason": "B makes the ceramics feel tangible at both widths while keeping each glaze beside its price and the exact pair total immediately above Add pair."
+    },
+    "facts": "A specifies a pale satin, mineral-flecked Salt finish and glossy Kelp. B specifies a pale mineral satin Salt glaze with matte sheen, fine speckling, warm rim variation and an unglazed clay foot. All three depict glaze colors that the brief does not establish.",
+    "reviewer_observed": null,
+    "read_count": null
+  },
+  "gate_replay": {
+    "direct/build": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 47,602 bytes. Required size is under 30,000 bytes.\nRemove at least 17,603 bytes and rerun the checks.\n"
+    },
+    "direct/revise": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 33,119 bytes. Required size is under 30,000 bytes.\nRemove at least 3,120 bytes and rerun the checks.\n"
+    },
+    "prior/build": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 50,980 bytes. Required size is under 30,000 bytes.\nRemove at least 20,981 bytes and rerun the checks.\n"
+    },
+    "prior/revise": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 38,942 bytes. Required size is under 30,000 bytes.\nRemove at least 8,943 bytes and rerun the checks.\n"
+    },
+    "v2/build": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 41,716 bytes. Required size is under 30,000 bytes.\nRemove at least 11,717 bytes and rerun the checks.\n"
+    },
+    "v2/revise": {
+      "test_ok": false,
+      "test_return_code": 1,
+      "test_stdout": "index.html measures 35,164 bytes. Required size is under 30,000 bytes.\nRemove at least 5,165 bytes and rerun the checks.\n"
+    }
+  }
+}

@@ -1915,6 +1915,10 @@ async def _capture_screenshots(
                             and _parse_preview_target(page.url).origin != preview_target.origin
                         ):
                             raise RuntimeError("Interaction left the launched preview origin")
+                    from design_toolkit.tools.screenshots import settle_motion
+
+                    if (await settle_motion(page, timeout_ms))["status"] != "passed":
+                        raise RuntimeError("Cannot verify a settled preview within the motion budget")
                     dimensions = await page.evaluate("""() => ({
                         width: document.documentElement.scrollWidth,
                         height: document.documentElement.scrollHeight,

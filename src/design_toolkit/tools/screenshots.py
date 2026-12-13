@@ -50,6 +50,37 @@ def _combined_status(entries) -> str:
     return next((s for s in ("error", "failed", "uncertain") if s in statuses), "passed")
 
 
+async def settle_motion(page: Any, timeout_ms: int) -> dict[str, Any]:
+    """Let finite CSS and Web Animations settle without altering page styles."""
+    return await page.evaluate(
+        """limit => new Promise(resolve => {
+            let finished = false;
+            const stop = status => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(timer);
+                resolve({status});
+            };
+            const timer = setTimeout(() => stop('uncertain'), limit);
+            let quiet = 0;
+            const frame = () => {
+                if (finished) return;
+                // Two idle frames catch transitions started by a render callback.
+                const active = document.getAnimations().some(a =>
+                    (a.pending || a.playState === 'running') &&
+                    a.playbackRate !== 0 &&
+                    Number.isFinite(a.effect?.getComputedTiming().endTime)
+                );
+                quiet = active ? 0 : quiet + 1;
+                if (quiet >= 2) stop('passed');
+                else requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+        })""",
+        min(2500, timeout_ms),
+    )
+
+
 async def _overflow(page: Any, state: str) -> dict[str, Any]:
     sizes = await page.evaluate(
         "({documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth})"
@@ -244,6 +275,7 @@ async def capture_evidence(
                         "fonts_and_images": readiness,
                     }
                     await page.wait_for_timeout(150)
+                    checks["initial_motion"] = await settle_motion(page, timeout_ms)
                     document_height = await page.evaluate("document.documentElement.scrollHeight")
                     capture_full = full_page and document_height <= 20000
                     if full_page and not capture_full:
@@ -285,6 +317,7 @@ async def capture_evidence(
                                 checks["interactions"]["steps"].append(entry)
                                 break
                             checks["interactions"]["steps"].append(entry)
+                        checks["interaction_motion"] = await settle_motion(page, timeout_ms)
                         capture_full = (
                             full_page
                             and await page.evaluate("document.documentElement.scrollHeight")
