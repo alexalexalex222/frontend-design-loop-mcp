@@ -10,7 +10,7 @@ from typing import Any
 from ._cli_base import NativeCLIError, NativeCLIProvider, json_events
 from .base import ProviderFactory
 
-# Official model-config effort table, checked 2026-10-05. Claude Code silently
+# Model effort allowlist. Fable 5.2 xhigh checked with native Claude Code. Claude Code silently
 # lowers unsupported effort, so CLI help alone is insufficient preflight.
 # https://code.claude.com/docs/en/model-config#adjust-effort-level
 _MODEL_EFFORTS = {
@@ -19,7 +19,7 @@ _MODEL_EFFORTS = {
         for family, versions in (
             ("opus", ("5-5", "5", "4-8", "4-7")),
             ("sonnet", ("5-5", "5")),
-            ("fable", ("5-1", "5")),
+            ("fable", ("5-2", "5-1", "5")),
         )
         for version in versions
     },
@@ -161,6 +161,9 @@ class ClaudeCLIProvider(NativeCLIProvider):
             "--settings",
             '{"disableAllHooks":true,"fallbackModel":[],"switchModelsOnFlag":false}',
         ]
+        if images:
+            # JSON without verbose contains only the final result, no image read events.
+            args.append("--verbose")
         if tools:
             args.extend(["--allowedTools", tools])
         if edit and images:

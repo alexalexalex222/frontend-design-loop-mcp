@@ -726,6 +726,21 @@ async def _terminate_process_tree(
             os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+        except PermissionError:
+            # On macOS a group in the last phase of exit can briefly reject
+            # signaling. Only ignore this after confirming the group is gone.
+            if proc.returncode is None:
+                raise
+            for delay in (0.02, 0.05, 0.1):
+                await asyncio.sleep(delay)
+                try:
+                    os.killpg(proc.pid, 0)
+                except ProcessLookupError:
+                    break
+                except PermissionError:
+                    continue
+            else:
+                raise
     elif proc.returncode is None:
         proc.kill()
 

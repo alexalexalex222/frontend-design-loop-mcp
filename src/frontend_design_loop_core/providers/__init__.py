@@ -3,6 +3,7 @@
 from importlib import import_module
 
 from ._cli_base import NativeCLIError
+from .agy_cli import AgyCLIProvider
 from .base import AuthPolicyError, CompletionResponse, LLMProvider, Message, ProviderFactory
 from .claude_cli import ClaudeCLIProvider
 from .codex_cli import CodexCLIProvider
@@ -38,6 +39,7 @@ __all__ = [
     "AnthropicVertexProvider",
     "OpenRouterProvider",
     "GeminiProvider",
+    "AgyCLIProvider",
     "ClaudeCLIProvider",
     "CodexCLIProvider",
     "GeminiCLIProvider",

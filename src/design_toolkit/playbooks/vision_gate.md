@@ -1,29 +1,28 @@
-# Evidence-grounded visual review
+# Put the strongest version on trial
 
-Inspect the images you actually received, with their viewport and state labels.
-Assess audience fit, hierarchy, typography, spacing, image/content fit, responsive
-composition, and whether the main action is understandable. Review the visible
-strengths as well as weaknesses. Reference the exact image or interaction state
-for consequential findings; separate observation, inferred cause, and taste.
+Read the original commission before reading the maker's explanation. Inspect
+the actual desktop and phone images, then the important changed states. For each
+one, identify what draws the eye first, what the visitor is meant to understand,
+and the next move they can see. Find the greatest gap between those three.
 
-Use the baseline for improvement claims. Without a baseline, absolute assessment
-is possible but comparative claims remain unverified. Missing or unreadable images
-are an evidence error, not proof of poor design. Functional checks and aesthetic
-judgments remain separate: a screenshot cannot prove keyboard access or successful
-submission. Caller labels are not verified source identity.
+Test the strongest argument for keeping the original. Name a visible strength
+that must survive. Point to the image, region and user consequence of the
+largest remaining weakness. Separate what is visible from inferred causes
+and personal taste. Can the artwork, typography, spatial relationships and
+actual content carry the premise without extra explanation? Is the next state
+as carefully resolved as the opening? Check the narrow width on its own terms.
 
-A useful review records:
-- evidence inspected and missing;
-- supported strengths, blockers, and refinements, with impact and confidence;
-- functional checks as passed/failed/skipped/not_run/error;
-- visual judgment as supported, uncertain, or unreviewed;
-- an explicit rationale for acceptance against the user's actual requirements.
+Verify behavior separately with assertions, including recovery. A screenshot
+cannot establish keyboard access or a successful transaction. Treat unsupported
+claims as unverified. Compare newly written copy with the original material.
+Trace each new price, measurement, process detail and promise to its source.
+Remove unsupported specifics or identify them explicitly as hypothetical when
+the assignment allows it. Measure hard limits such as byte size and viewport
+fit directly in the delivered files and renders. A preference cannot waive a
+requirement. Keep missing images, failed checks and uncertainty in the report.
 
-A numerical score is optional. If used, define its scale and uncertainty; avoid
-hidden generic-design caps or universal thresholds. An author's self-review is not
-independent review. For consequential uncertainty, ask an authorized separate
-reviewer to inspect the same brief and images. Judge failure leaves review pending.
-
-Fix the largest supported weakness, verify the proposed cause in source, capture
-fresh evidence, and compare against the best preserved state. Stop when the brief
-is fulfilled or another pass has no identifiable benefit within scope.
+If another pass is justified, describe the difference a visitor should notice
+and how to test it. Repair a local defect in place. Replace an exhausted premise
+when the brief allows it. Preserve the strongest checkpoint first. Re-run the
+same checks and compare the new images side by side. A numerical score alone
+cannot establish that anything got better.

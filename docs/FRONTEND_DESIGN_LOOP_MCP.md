@@ -78,6 +78,11 @@ Path overrides let developers install into project/test config files.
 Read `get_playbook("solve")`. The host owns edits, source checkpoints, planning,
 visual review, and delivery. Toolkit preview tools do not isolate your source tree.
 Use native Git or your normal snapshot mechanism to preserve baseline/best states.
+For visual comparisons, read the `vision_gate` and `winner_selection` playbooks.
+`review_design` assesses a candidate against the goal and optional baseline.
+`compare_designs` compares two corresponding captures without showing their
+origin to the reviewer. Both are optional model calls. See the
+[review examples and limitations](AUTOMATION.md).
 
 `preview_start` accepts a command string or argv array, working directory, optional
 port, and readiness timeout. Prefer argv arrays across platforms. `{port}`, `$PORT`,

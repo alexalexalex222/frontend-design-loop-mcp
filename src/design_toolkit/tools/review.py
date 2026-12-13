@@ -9,6 +9,7 @@ from pathlib import Path
 from frontend_design_loop_core.config import load_config
 from frontend_design_loop_core.evidence import capture_blockers, validate_visual_report, visual_verdict
 from frontend_design_loop_core.providers.base import Message, ProviderFactory
+from frontend_design_loop_core.studio import compare
 from frontend_design_loop_core.utils import extract_json_strict
 
 
@@ -72,7 +73,7 @@ async def review_evidence(
     # Lazy import keeps the mechanical toolkit independent of automation startup.
     from frontend_design_loop_core.mcp_code_server import _VISION_SCORE_SYSTEM
 
-    if provider_name not in {"codex_cli", "claude_cli", "opencode_cli"} or not model.strip():
+    if provider_name not in {"codex_cli", "claude_cli", "opencode_cli", "agy_cli"} or not model.strip():
         raise ValueError("Choose an explicit native provider and model")
     if not 0 <= threshold <= 10:
         raise ValueError("threshold must be in 0..10")
@@ -100,8 +101,8 @@ async def review_evidence(
     )
     report = validate_visual_report(extract_json_strict(response.content))
     report["blockers"].extend(capture_blockers(candidate["capture_checks"] or []))
-    if baseline and report.get("baseline_comparison") == "worse":
-        report["blockers"].append("Reviewer found a baseline regression")
+    if baseline:
+        compare(report, candidate["images"], baseline["images"])
     passed, score = visual_verdict(report, threshold)
     result = {
         "report": report,
@@ -116,3 +117,38 @@ async def review_evidence(
     temporary.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     temporary.replace(output)
     return result
+
+
+async def compare_manifests(first, second, *, goal, provider_name, model, effort, auth_mode):
+    """Strip maker, path and revision metadata before comparing validated captures."""
+    from frontend_design_loop_core.studio import comparable, judge_options, same_captures
+
+    if not goal.strip() or not model.strip() or provider_name not in {
+        "codex_cli", "claude_cli", "opencode_cli", "agy_cli"
+    }:
+        raise ValueError("Select a native reviewer, exact model and goal")
+    options = [_load(p, "anonymous", 0) for p in (first, second)]
+    blocks = [capture_blockers(info["capture_checks"] or []) for _, info in options]
+    if any(blocks):
+        return {"choice": "blocked", "blockers": blocks, "reviewed": False}
+    states = [info["images"] for _, info in options]
+    if not comparable(*states):
+        raise ValueError("Both options must cover the same viewports and states")
+    hashes = [[s["sha256"] for s in info["images"]] for _, info in options]
+    if same_captures(*states):
+        return {"choice": "tie", "reason": "Identical screenshot bytes", "reviewed": False}
+    order = sorted(range(2), key=hashes.__getitem__)
+    labels, images = {}, []
+    for label, idx in zip(("A", "B"), order):
+        data, info = options[idx]
+        labels[label] = info["images"]
+        for item in labels[label]:
+            item["image_index"] += len(images)
+        images.extend(data)
+    comparison = await judge_options(
+        ProviderFactory.get(provider_name, load_config()), model, goal, labels, images, order,
+        {"auth_mode": auth_mode, "reasoning_profile": effort, "timeout_s": 300},
+    )
+    chosen = comparison["winner"]
+    choice = ("first", "second")[chosen] if chosen is not None else comparison["vote"]["choice"]
+    return {"choice": choice, "reviewed": True, "comparison": comparison}

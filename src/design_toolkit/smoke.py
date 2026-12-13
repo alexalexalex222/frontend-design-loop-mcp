@@ -22,6 +22,8 @@ async def smoke() -> None:
                 tools = {tool.name for tool in (await session.list_tools()).tools}
                 required = {
                     "get_playbook",
+                    "review_design",
+                    "compare_designs",
                     "build_context",
                     "run_gates",
                     "preview_start",

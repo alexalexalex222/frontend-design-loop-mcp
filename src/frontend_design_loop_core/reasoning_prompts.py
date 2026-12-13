@@ -128,7 +128,7 @@ def _model_family(provider_name: str, model: str) -> str:
         token in model_key for token in ("claude", "opus", "sonnet", "haiku")
     ):
         return "claude"
-    if provider_key == "codex_cli" or "gpt-5" in model_key or "codex" in model_key:
+    if provider_key == "codex_cli" or "gpt-6" in model_key or "gpt-5" in model_key or "codex" in model_key:
         return "codex"
     if provider_key == "gemini_cli" or "gemini" in model_key:
         return "gemini"
@@ -154,7 +154,7 @@ def _family_prompt_name(provider_name: str, model: str) -> str | None:
     if family == "minimax":
         return "reasoning_minimax_free"
     if family == "claude":
-        return "reasoning_opus46_interleaved"
+        return "reasoning_claude_impl"
     if family == "codex":
         return "reasoning_codex_impl"
     if family == "gemini":
@@ -174,6 +174,7 @@ def _reasoning_contract(reasoning_profile: str | None) -> str:
 
 def _role_overlay(role: str) -> str:
     overlays = {
+        "planner_design": "Direct from evidence. Give each premise a distinct effect on the visitor, its hardest unresolved risk and one observable test.",
         "planner_bold": "Explore materially different approaches grounded in the brief. Choose the strongest useful direction and identify its decisive risk.",
         "planner_minimal": "Plan the smallest coherent change that fully achieves the goal. Preserve qualities and behavior that already work.",
         "planner_safe": "Ground the plan in supplied source and evidence. State consequential assumptions and practical checks.",

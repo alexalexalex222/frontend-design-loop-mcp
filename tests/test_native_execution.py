@@ -275,6 +275,7 @@ async def test_judge_readonly_and_editing_confined_to_explicit_caller_workspace(
     assert "bypassPermissions" not in judge["args"]
     assert "IMPLEMENTATION CONTRACT" not in judge["input_text"]
     if cls is ClaudeCLIProvider:
+        assert "--verbose" in judge["args"]
         assert judge["args"][judge["args"].index("--tools") + 1] == "Read"
         assert "dontAsk" in judge["args"]
         assert "--add-dir" not in judge["args"]

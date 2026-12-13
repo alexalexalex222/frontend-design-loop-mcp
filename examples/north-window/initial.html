@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>North Window</title>
+<main><h1>North Window</h1><p>November 14 · Rooftop telescope night</p>
+<p>Choose a free 20-minute session. Arrive 10 minutes early. Telescope and step-free access provided. Local preview only.</p>
+<button id="early" onclick="choose('7:20 PM','7:10 PM')">7:20 PM · Moon detail</button>
+<button id="late" onclick="choose('8:40 PM','8:30 PM')">8:40 PM · Double stars</button>
+<p id="answer" aria-live="polite">Choose a session</p></main>
+<script>function choose(time,arrival){document.querySelector('#answer').textContent=time+' · Arrive '+arrival}</script></html>

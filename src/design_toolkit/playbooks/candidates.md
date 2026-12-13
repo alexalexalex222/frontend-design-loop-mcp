@@ -1,14 +1,14 @@
-# Candidate source and evidence
+# Resolve a real fork
 
-Use one implementation for a clear repair. Explore alternatives when different
-approaches could materially improve the user's task or resolve a design question.
-Each alternative needs an intent, audience rationale, source checkpoint, relevant
-checks, and labeled screenshots. Isolation and editing belong to the host agent;
-this toolkit does not create worktrees or restore source.
+Keep one path for a bounded repair. When different premises matter, define the
+choice in terms of what the visitor will notice, decide or accomplish. Find the
+cheapest prototype that could disprove each premise. Give each build the same
+facts and constraints, an explicit point of difference and the risk it has to
+overcome. Let the maker invent the visual answer.
 
-Record baseline, candidate, and preferred states separately. `capture_screenshots`
-creates a fresh directory each time, so later captures do not overwrite earlier
-images. `source_revision` is an unverified caller label: bind the evidence to your
-actual source checkpoint yourself. Preserve the best source state before refining.
-Keep worker edits disjoint when delegation is authorized. Compare candidates on
-consistent viewport sizes, content, tasks, and practical constraints.
+Use separate source checkpoints and capture_screenshots directories. source_revision
+is a caller label. Bind the actual source to each capture in your own version
+control. Keep facts, task, screen sizes, and states comparable. Record a real
+tradeoff. If both options make the same promise with different decoration, return
+to the fork. Use winner_selection before carrying any feature across to the winner.
+Check the combination again. Additional workers require explicit authority.

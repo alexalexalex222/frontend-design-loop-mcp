@@ -221,3 +221,30 @@ async def test_timeout_terminates_children_holding_output_pipes(tmp_path, mode):
                 os.kill(int(pid_file.read_text()), signal.SIGKILL)
             except ProcessLookupError:
                 pass
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process groups")
+@pytest.mark.parametrize("state", ["gone", "live", "denied"])
+async def test_probe_cleanup_permission_race_only_ignores_confirmed_exit(monkeypatch, state):
+    calls = []
+
+    async def wait():
+        calls.append("wait")
+        return 0
+
+    def signal_group(pid, signum):
+        assert pid == 4321
+        calls.append(signum)
+        if signum == 0 and state == "gone":
+            raise ProcessLookupError()
+        raise PermissionError()
+
+    monkeypatch.setattr(utils.os, "killpg", signal_group)
+    proc = SimpleNamespace(returncode=None if state == "live" else 0, pid=4321, wait=wait)
+    if state == "gone":
+        await utils.terminate_process_tree(proc)
+        assert calls == [signal.SIGTERM, 0, "wait"]
+    else:
+        with pytest.raises(PermissionError):
+            await utils.terminate_process_tree(proc)
+        assert "wait" not in calls

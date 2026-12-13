@@ -50,6 +50,7 @@ from frontend_design_loop_core.command_runtime import (
     parse_command_line,
     validate_argv,
 )
+from frontend_design_loop_core import studio
 from frontend_design_loop_core.config import load_config
 from frontend_design_loop_core.delivery import export_candidate_delta, verify_candidate_delta
 from frontend_design_loop_core.evidence import (
@@ -150,8 +151,11 @@ appropriate. Novelty earns credit only when it contributes to this particular re
 
 Separate observed defects, inferred causes, and taste preferences. Do not infer working
 controls, keyboard access, hidden states, or factual truth from appearance alone.
-Mark unsupported claims unverified unless evidence establishes fabrication. When baseline
-images are provided, identify improvements and regressions against the goal.
+Cross-check new prices, measurements, processes and promises against the supplied
+facts. Name unsupported additions and mark them unverified. A contradiction of
+a fixed fact or an explicit ban on invented details belongs in blockers. Identify
+hard constraints that still require mechanical checks. When baseline images are
+provided, identify improvements and regressions against the goal.
 Missing evidence limits the relevant conclusion, not unrelated visible observations.
 If a material visual judgment is unsupported, use assessment=uncertain and score=null.
 Ugly or ordinary is not structurally broken. A broken page means a runtime error,
@@ -165,13 +169,14 @@ Return JSON only with this schema:
   "blockers": [], "strengths": [], "issues": [], "fix_suggestions": [],
   "evidence": {"kind": "ui", "sufficient": true, "observations": []},
   "limits": [], "uncertainty": [],
-  "baseline_comparison": "better|same|worse|mixed|no_baseline|uncertain"
+  "baseline_comparison": "better|same|worse|mixed|no_baseline|uncertain",
+  "gain": null, "next_experiment": ""
 }
 For a supported assessment, score must be a finite number 0..10. Use 0..2 for broken
 or unusable work, 3..4 for poor work, 5..6 for ordinary work, 7..8 for good work, and
 9..10 for excellent work. These are descriptive anchors, not an acceptance target.
 Do not claim the controller accepted or functionally verified the candidate.
-"""
+""" + studio.GAIN_INSTRUCTIONS
 
 _VISION_SCORE_USER = """Review these labeled screenshots against the goal.
 
@@ -205,6 +210,7 @@ _NATIVE_CLI_PROVIDERS = {
     "claude_cli",
     "codex_cli",
     "gemini_cli",
+    "agy_cli",
     "kilo_cli",
     "droid_cli",
     "opencode_cli",
@@ -233,6 +239,7 @@ def _native_cli_command_available(provider_name: str) -> bool:
         "claude_cli": "claude",
         "codex_cli": "codex",
         "gemini_cli": "gemini",
+        "agy_cli": "agy",
         "kilo_cli": "kilo",
         "droid_cli": "droid",
         "opencode_cli": "opencode",
@@ -1549,10 +1556,17 @@ async def _call_llm_json(
         Message(role="user", content=user_prompt),
     ]
     options = execution_options(prompt_role, reasoning_profile)
-    relevant_images = (
-        current_images.get() if prompt_role in {"vision_fixer", "creativity_refiner"} else []
-    )
+    relevant_images = []
+    if prompt_role in {"vision_fixer", "creativity_refiner"}:
+        relevant_images = current_images.get()
+    elif prompt_role in {"planner_design", "patch_generator"}:
+        relevant_images = baseline_images.get()
     if relevant_images and getattr(provider, "supports_vision", False):
+        if prompt_role in {"planner_design", "patch_generator"}:
+            user_prompt += "\nBASELINE IMAGE MANIFEST\n" + json.dumps(
+                image_manifest(relevant_images, revision="baseline")
+            )
+            messages[1].content = user_prompt
         response = await provider.complete_with_vision(
             messages=messages,
             model=model,
@@ -2073,8 +2087,7 @@ async def _vision_eval_impl(
     report = validate_visual_report(extract_json_strict(response.content))
     report["evidence_kind"] = kind
     report["blockers"].extend(capture_blockers(capture.get("viewports", [])))
-    if baseline and report.get("baseline_comparison") == "worse":
-        report["blockers"].append("Reviewer found a regression against the supplied baseline")
+    studio.compare(report, manifest, baseline_manifest)
     if kind == "diff":
         report["evidence"]["kind"] = "proxy"
         report["limits"].append("Code diff is not rendered UI evidence")
@@ -2309,6 +2322,7 @@ class CandidateResult:
     creativity_strong: int = 0
     creativity_weak: int = 0
     creativity_eval_ok: bool = False
+    inspected_images: tuple[Path, ...] = ()
 
 
 @dataclass
@@ -2696,6 +2710,7 @@ async def frontend_design_loop_solve(
     goal: str,
     *,
     editing_mode: Literal["auto", "native", "patch"] = "auto",
+    native_edit_timeout_s: int = 600,
     design_scope: Literal["repair", "refine", "redesign"] = "refine",
     candidate_directions: list[str] | None = None,
     capture_baseline: bool = True,
@@ -2716,7 +2731,7 @@ async def frontend_design_loop_solve(
     context_max_chars: int = 150_000,
     context_max_file_chars: int = 12_000,
     # Reasoner / planning stage
-    planning_mode: Literal["off", "single", "megamind"] = "off",
+    planning_mode: Literal["off", "single", "design", "megamind"] = "off",
     planner_provider: str | None = None,
     planner_model: str | None = None,
     planner_bold_model: str | None = None,
@@ -2786,6 +2801,8 @@ async def frontend_design_loop_solve(
         )
     if not 1 <= int(max_candidates) <= 8:
         raise ValueError("max_candidates must be between 1 and 8")
+    if type(native_edit_timeout_s) is not int or native_edit_timeout_s <= 0:
+        raise ValueError("native_edit_timeout_s must be a positive integer")
     if editing_mode not in {"auto", "native", "patch"}:
         raise ValueError("editing_mode must be auto, native, or patch")
     if design_scope not in {"repair", "refine", "redesign"}:
@@ -2839,12 +2856,12 @@ async def frontend_design_loop_solve(
         if planning_mode != "off" and not _is_native_cli_provider(planner_provider):
             raise ValueError(
                 "solver_mode='host_cli' requires a native CLI planner_provider "
-                "(claude_cli, codex_cli, gemini_cli, kilo_cli, droid_cli, or opencode_cli)."
+                "(claude_cli, codex_cli, agy_cli, gemini_cli, kilo_cli, droid_cli, or opencode_cli)."
             )
         if not _is_native_cli_provider(provider):
             raise ValueError(
                 "solver_mode='host_cli' requires a native CLI provider "
-                "(claude_cli, codex_cli, gemini_cli, kilo_cli, droid_cli, or opencode_cli)."
+                "(claude_cli, codex_cli, agy_cli, gemini_cli, kilo_cli, droid_cli, or opencode_cli)."
             )
 
     run_id = uuid.uuid4().hex[:10]
@@ -2890,11 +2907,14 @@ async def frontend_design_loop_solve(
                 unsafe_shell=unsafe_shell_commands,
                 unsafe_external=unsafe_external_preview,
             )
+            if not baseline:
+                raise ValueError("Empty baseline capture")
             baseline_images.set(baseline)
             baseline_status = "captured"
         except Exception as exc:
             baseline_status = "error"
             _write_text(run_dir / "baseline_error.txt", str(exc))
+            raise RuntimeError("Cannot compare designs without a baseline. Inspect baseline_error.txt in " + str(run_dir)) from exc
 
     context_files = _coerce_str_list(context_files)
     test_command_inferred = False
@@ -2952,6 +2972,29 @@ async def frontend_design_loop_solve(
     if planning_mode == "off":
         plan_bundle = None
         plan = None
+    elif planning_mode == "design":
+        plan = await _call_llm_json(
+            provider_name=planner_provider, model=planner_model,
+            system_prompt=studio.DESIGN_PLAN,
+            user_prompt=(
+                f"GOAL\n{goal}\nSCOPE: {design_scope}\n"
+                f"Give {max_candidates} distinct direction(s). User directions take priority: "
+                f"{json.dumps(candidate_directions or [])}\n"
+                f"REQUIRED ACTIONS\n{json.dumps(interaction_steps or [])}\n"
+                f"SOURCE\n{initial_context_blob or '(none selected)'}"
+            ),
+            temperature=0.4, max_tokens=int(planner_max_tokens or 3000),
+            cwd=context_root, prompt_role="planner_design",
+        )
+        options = plan.get("directions")
+        if not isinstance(options, list) or len(options) < max_candidates or not all(
+            isinstance(o, dict) and isinstance(o.get("premise"), str) and o["premise"].strip()
+            for o in options[:max_candidates]
+        ):
+            raise ValueError("Design plan must provide a premise for each requested candidate")
+        if len({o["premise"].strip().casefold() for o in options[:max_candidates]}) != max_candidates:
+            raise ValueError("Design planner repeated a premise")
+        plan_bundle = {"synthesized": plan}
     elif planning_mode == "single":
         plan = await _call_llm_json(
             provider_name=planner_provider,
@@ -2990,7 +3033,7 @@ async def frontend_design_loop_solve(
         maybe = plan_bundle.get("synthesized")
         plan = maybe if isinstance(maybe, dict) else None
     else:
-        raise ValueError("Invalid planning_mode. Use: off | single | megamind.")
+        raise ValueError("Invalid planning_mode. Use: off | single | design | megamind.")
 
     # Expand context_files based on plan.files_to_read (bounded).
     extra_files: list[str] = []
@@ -3091,6 +3134,8 @@ async def frontend_design_loop_solve(
                 "unsafe_shell_commands": unsafe_shell_commands,
                 "unsafe_external_preview": unsafe_external_preview,
                 "context_files": context_files,
+                "design_scope": design_scope,
+                "native_edit_timeout_s": native_edit_timeout_s,
                 "allow_nonpassing_winner": allow_nonpassing_winner,
                 "worktree_reuse_dirs": worktree_reuse_dirs,
                 "runtime_tuning_notes": runtime_tuning_notes,
@@ -3240,18 +3285,21 @@ async def frontend_design_loop_solve(
                 if isinstance(plan, dict) and plan:
                     plan_blob = (
                         "PLAN (reasoner output)\n"
-                        + json.dumps(plan, indent=2, sort_keys=True)
+                        + json.dumps(studio.shared_plan(plan), indent=2, sort_keys=True)
                         + "\n\n"
                     )
 
+                design_brief = studio.commission(
+                    design_scope, studio.direction(idx, design_scope, candidate_directions, plan),
+                    interaction_steps,
+                )
                 user_prompt = (
                     "GOAL\n"
                     f"{goal}\n\n"
                     f"{plan_blob}"
                     "REPO CONTEXT (selected files)\n"
                     f"{context_blob if context_blob else '(none provided)'}\n\n"
-                    f"DESIGN SCOPE: {design_scope}\n"
-                    f"CANDIDATE INTENT: {_candidate_intent(idx, goal, candidate_directions)}\n\n"
+                    f"{design_brief}\n"
                     "CONSTRAINTS\n"
                     f"- Repo root for this candidate: {worktree}\n"
                     + (
@@ -3295,7 +3343,7 @@ async def frontend_design_loop_solve(
                         ],
                         model=model,
                         repo_path=worktree,
-                        timeout_s=600.0,
+                        timeout_s=native_edit_timeout_s,
                         images=[path.read_bytes() for path in baseline_images.get()],
                         prompt_role="patch_generator",
                         **execution_options("patch_generator"),
@@ -3583,7 +3631,7 @@ async def frontend_design_loop_solve(
                                 model=selected_model,
                                 repo_path=worktree,
                                 images=[path.read_bytes() for path in current_images.get()],
-                                timeout_s=600,
+                                timeout_s=native_edit_timeout_s,
                                 prompt_role=prompt_role,
                                 **execution_options(prompt_role),
                             )
@@ -3631,6 +3679,18 @@ async def frontend_design_loop_solve(
                         expected_port=port,
                     )
                     url = target.url
+
+                    async def _prefer_revision(old, new, label):
+                        try:
+                            comparison = await studio.faceoff(
+                                ProviderFactory.get(vision_provider, load_config()),
+                                vision_model, goal, old, new,
+                            )
+                        except Exception as exc:
+                            notes.append(f"Kept previous revision: comparison failed ({type(exc).__name__})")
+                            return False
+                        _write_text(cand_dir / f"comparison_{label}.json", json.dumps(comparison, indent=2))
+                        return comparison["winner"] == 1
 
                     async def _run_preview_and_vision(*, iter_label: str) -> dict[str, Any]:
                         nonlocal best_state, test_rc, lint_rc
@@ -3738,7 +3798,10 @@ async def frontend_design_loop_solve(
                                 not best_state["report"].get("blockers")
                                 and bool(report.get("blockers"))
                             )
-                            or new_score < best_state["score"]
+                            or (not new_ok and new_score < best_state["score"])
+                            or (new_ok and best_state["eligible"] and not await _prefer_revision(
+                                best_state["images"], current_images.get(), iter_label
+                            ))
                         ):
                             await best_checkpoint.restore()
                             test_rc, lint_rc = best_state["test_rc"], best_state["lint_rc"]
@@ -3790,16 +3853,22 @@ async def frontend_design_loop_solve(
                             threshold=float(vision_score_threshold),
                         )
                     )
-                    if polish_note:
-                        notes.append(polish_note)
-
-                    # === Vision-driven fix loop (optional) ===
+                    # A challenge is distinct from the failed-gate repair policy.
                     vision_fix_round = 0
+                    experiment = vision_report.get("next_experiment")
+                    challenge = (
+                        design_scope == "redesign" and vision_ok
+                        and isinstance(experiment, str) and bool(experiment.strip())
+                    )
+                    if challenge and max_vision_fix_rounds:
+                        notes.append("Testing one concrete challenge against a passing redesign")
+                    elif polish_note:
+                        notes.append(polish_note)
                     while (
-                        run_vision_fix
-                        and (not vision_ok)
+                        (challenge or (run_vision_fix and not vision_ok))
                         and vision_fix_round < int(max_vision_fix_rounds)
                     ):
+                        challenge = False
                         vision_fix_round += 1
 
                         touched_blob = _build_context_blob(
@@ -3811,7 +3880,10 @@ async def frontend_design_loop_solve(
                         vision_fix_prompt = (
                             "GOAL\n"
                             f"{goal}\n\n"
-                            f"{plan_blob}"
+                            f"{plan_blob}{design_brief}\n"
+                            "Use the strongest counterargument in the review to test the premise. "
+                            "If it fails and the scope allows it, start again from a different idea. "
+                            "Keep a working design when the suggested fix has no clear benefit.\n"
                             "VISION_REPORT (JSON)\n"
                             f"{json.dumps(vision_report, indent=2, sort_keys=True)}\n\n"
                             "CURRENT FILES (edited so far)\n"
@@ -4295,6 +4367,7 @@ async def frontend_design_loop_solve(
                 patch=patch_text,
                 notes=notes,
                 error=candidate_error,
+                inspected_images=tuple(current_images.get()),
             )
         finally:
             if semaphore is not None:
@@ -4305,8 +4378,32 @@ async def frontend_design_loop_solve(
         results = await asyncio.gather(*[_run_candidate(i) for i in range(int(max_candidates))])
         results = sorted(results, key=lambda c: c.index)
 
-    winner = _select_winner(results, allow_best_effort=bool(allow_nonpassing_winner))
-
+    decision = {"strategy": "qualified", "comparisons": []}
+    eligible = [r for r in results if _select_winner([r], allow_best_effort=False)]
+    if len(eligible) > 1 and baseline_status == "captured":
+        decision["strategy"] = "anonymous_comparison"
+        winner = eligible[0]
+        for rival in eligible[1:]:
+            try:
+                duel = await studio.faceoff(
+                    ProviderFactory.get(vision_provider, load_config()), vision_model,
+                    goal, winner.inspected_images, rival.inspected_images,
+                )
+                decision["comparisons"].append({"candidates": [winner.index, rival.index], **duel})
+                if duel["vote"]["choice"] == "uncertain":
+                    winner = None
+                    break
+                if duel["vote"]["choice"] == "tie":
+                    decision["tie_rule"] = "keep_incumbent"
+                    decision["comparisons"][-1]["tie_default"] = winner.index
+                if duel["winner"] == 1:
+                    winner = rival
+            except Exception as exc:
+                decision["review_error"] = type(exc).__name__
+                winner = None
+                break
+    else:
+        winner = _select_winner(results, allow_best_effort=bool(allow_nonpassing_winner))
     applied = False
     apply_error: str | None = None
     apply_skipped_reason: str | None = None
@@ -4320,6 +4417,20 @@ async def frontend_design_loop_solve(
         and winner.vision_review_mode == "automated"
         and winner.vision_ok
     )
+    decision["winner_index"] = winner.index if winner else None
+    if winner and not winner_passes_all:
+        decision.update(strategy="best_effort", outcome="best_effort")
+    elif winner:
+        last_vote = decision["comparisons"][-1] if decision["comparisons"] else {}
+        decision["outcome"] = "tie_default" if "tie_default" in last_vote else "selected"
+    elif eligible:
+        decision["outcome"] = "review_pending"
+    elif baseline_status == "captured":
+        decision["outcome"] = "retain_original"
+    else:
+        decision["outcome"] = "no_qualified_design"
+    _write_text(run_dir / "decision.json", json.dumps(decision, indent=2))
+
     if apply_to_repo and winner and winner.patch.strip():
         if tests_were_skipped:
             apply_skipped_reason = (
@@ -4362,6 +4473,7 @@ async def frontend_design_loop_solve(
                 "solver_mode": solver_mode_key,
                 "judge_is_builder": provider == vision_provider and model == vision_model,
                 "baseline_status": baseline_status,
+                "decision": decision,
                 "source_fingerprint": source.get("fingerprint"),
                 "planning_mode": planning_mode,
                 "test_command": test_command,
@@ -4416,6 +4528,7 @@ async def frontend_design_loop_solve(
     return {
         "run_id": run_id,
         "baseline_status": baseline_status,
+        "decision": decision,
         "run_dir": str(run_dir),
         "repo_root": str(repo_root),
         "solver_mode": solver_mode_key,
@@ -5002,18 +5115,6 @@ async def _frontend_design_loop_eval_impl(
     }
 
 
-def _candidate_intent(index: int, goal: str, directions: list[str] | None) -> str:
-    if directions and index < len(directions):
-        return str(directions[index])
-    if index == 0:
-        return "Choose your strongest coherent interpretation of the audience, content, and intended action."
-    return (
-        f"Explore alternative {index + 1}: develop a materially different information hierarchy "
-        "or user journey for the same goal. Explain the design thesis and its tradeoff; "
-        "do not vary decoration alone or weaken fixed requirements."
-    )
-
-
 def _design_default_temperature_schedule(max_candidates: int) -> list[float]:
     count = max(1, int(max_candidates or 1))
     if count <= 1:
@@ -5032,6 +5133,7 @@ async def frontend_design_loop_design(
     goal: str,
     *,
     editing_mode: Literal["auto", "native", "patch"] = "auto",
+    native_edit_timeout_s: int = 600,
     design_scope: Literal["repair", "refine", "redesign"] = "refine",
     candidate_directions: list[str] | None = None,
     capture_baseline: bool = True,
@@ -5055,7 +5157,8 @@ async def frontend_design_loop_design(
     planner_model: str | None = None,
     provider: str = "codex_cli",
     model: str = "",
-    max_candidates: int = 1,
+    max_candidates: int | None = None,
+    planning_mode: Literal["auto", "off", "single", "design", "megamind"] = "auto",
     candidate_concurrency: int = 1,
     temperature_schedule: list[float] | None = None,
     max_tokens: int = 10_000,
@@ -5065,9 +5168,9 @@ async def frontend_design_loop_design(
     max_fix_rounds: int = 1,
     vision_provider: str | None = None,
     vision_model: str | None = None,
-    vision_score_threshold: float = 8.4,
+    vision_score_threshold: float = 8.0,
     vision_broken_min_confidence: float = 0.85,
-    max_vision_fix_rounds: int = 1,
+    max_vision_fix_rounds: int | None = None,
     section_creativity_model: str | None = None,
     section_creativity_min_score: float = 0.78,
     section_creativity_min_confidence: float = 0.65,
@@ -5086,7 +5189,10 @@ async def frontend_design_loop_design(
     """Design-first wrapper around `frontend_design_loop_solve`.
 
     Use this when you want Frontend Design Loop to actively improve the UI,
-    not just verify a host-authored patch bundle.
+    with a real preview. Redesign defaults to one visual plan, two independent
+    builds, up to two refinement rounds per build, and an anonymous final if
+    both qualify. Set planning_mode="off", max_candidates=1 and
+    max_vision_fix_rounds=0 to limit model calls.
     """
     if not str(goal or "").strip():
         raise ValueError("frontend_design_loop_design requires a non-empty goal.")
@@ -5095,6 +5201,13 @@ async def frontend_design_loop_design(
             "frontend_design_loop_design requires preview_command + preview_url so the design pass can see the page."
         )
 
+    redesign = design_scope == "redesign"
+    if max_candidates is None:
+        max_candidates = len(candidate_directions or []) or (2 if redesign else 1)
+    if max_vision_fix_rounds is None:
+        max_vision_fix_rounds = 2 if redesign else 1
+    if planning_mode == "auto":
+        planning_mode = "design" if redesign or planner_provider or planner_model else "off"
     planner_provider_eff = planner_provider or provider
     planner_model_eff = planner_model or model
     vision_provider_eff = vision_provider or provider
@@ -5117,6 +5230,7 @@ async def frontend_design_loop_design(
         refiner_provider=refiner_provider,
         refiner_model=refiner_model,
         editing_mode=editing_mode,
+        native_edit_timeout_s=native_edit_timeout_s,
         design_scope=design_scope,
         candidate_directions=candidate_directions,
         capture_baseline=capture_baseline,
@@ -5130,7 +5244,7 @@ async def frontend_design_loop_design(
         auto_context_max_queries=auto_context_max_queries,
         context_max_chars=context_max_chars,
         context_max_file_chars=context_max_file_chars,
-        planning_mode="single" if planner_provider or planner_model else "off",
+        planning_mode=planning_mode,
         planner_provider=planner_provider_eff,
         planner_model=planner_model_eff,
         planner_max_tokens=4000,
@@ -5168,6 +5282,7 @@ async def frontend_design_loop_design(
     )
     result["design_mode"] = "active_design_pass"
     result["design_defaults"] = {
+        "native_edit_timeout_s": native_edit_timeout_s,
         "single_model_default": not any(
             [
                 planner_provider,

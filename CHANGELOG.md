@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.1.0 (source, pending PyPI release)
+## 2.0.0 (source)
+
+- Direct redesigns from the brief and the actual baseline images. Explore two premises by default for a redesign, with explicit controls for a single build.
+- Require evidence of a gain when comparing against a baseline. Matching pixel states, ties, regressions and missing comparisons keep the original. The new compare_designs tool asks an explicitly selected reviewer to compare anonymized options.
+- The visual review schema adds gain and next_experiment. See docs/UPGRADE_INTERFACES.md for call budgets and migration.
+- Support Fable 5.2, verify Claude image reads using verbose native events and add an opt-in Antigravity route for cleared Gemini 4 Neon tasks.
+- Add a reproducible five-brief comparison of the host playbooks.
+
+## 1.1.0 (previous source revision)
 
 - Run `python scripts/demo.py` after installation for a local before/after report.
 - Require explicit opt-in to write detected client settings from `scripts/setup.sh`.

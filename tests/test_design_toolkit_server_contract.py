@@ -18,6 +18,7 @@ EXPECTED_TOOLS = {
     "capture_screenshots",
     "preview_stop",
     "review_design",
+    "compare_designs",
 }
 EXPECTED_RESOURCES = {
     "playbook://solve",

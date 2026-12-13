@@ -2,20 +2,35 @@
 
 <!-- mcp-name: io.github.alexalexalex222/frontend-design-loop-mcp -->
 
-Give your coding agent a local browser. It can start a preview, try the same
-action at several screen sizes, and bring back screenshots and test results
-before it changes the code again.
+Let a coding agent try different designs in a real browser, check the task a
+visitor came to do and show you exactly what improved. Keep your existing
+agent in charge or run an automated comparison in isolated Git worktrees.
 
-**Try the 10 AM test.** Both pages below accepted a click. Only one selected
-the time. The [demo](scripts/demo.py) checks the confirmation text so it can
-tell the difference.
+### Can a first-time stargazer tell when to arrive?
 
-![At 375 pixels, the original button does nothing. After the fix, the page confirms 10 AM selected.](docs/images/ten-am-check.png)
+[North Window](examples/north-window/README.md) starts with a working text-only
+invitation. A visitor can choose the Moon or a double star. The start time
+and arrival time differ by ten minutes. The design has to make both choices
+clear on a phone.
+
+![Three actual phone captures showing the starting invitation, illustrated design and selection markers after review.](examples/north-window/progression.png)
+
+In one automated run the visual reviewer liked the illustrations but questioned
+whether people would recognize them as controls. A revision added selection
+markers. The anonymous comparison favored the revision. Both states scored
+8/10. [Inspect the source, tradeoffs and working result](examples/north-window/README.md).
+
+### Do the prompts help?
+
+Use the [comparison harness](benchmarks/studio/README.md) to compare a direct
+prompt, the prior playbooks and the new ones across five working briefs. The
+harness isolates the first-pass playbook text. North Window exercises the
+automated planner, editor, reviewer and patch delivery.
 
 ## First run
 
-**Install from this repository for 1.1.0.** [PyPI](https://pypi.org/project/frontend-design-loop-mcp/)
-still lists 1.0.0, which predates the default toolkit and these commands.
+**Install the 2.0.0 source tree from GitHub.** Check the
+[package index](https://pypi.org/project/frontend-design-loop-mcp/) separately for published versions.
 Use Git and Python 3.10 or newer. Setup downloads Playwright Chromium if
 needed. The steps below leave client settings alone and make no model calls.
 
@@ -58,7 +73,7 @@ After  desktop  passed
 PASS: reproduced the phone-only failure and verified the one-line fix.
 ```
 
-Open the local report URL printed at the end. Each run gets its own folder in
+This quick check tests the browser harness. Open the local report URL printed at the end. Each run gets its own folder in
 `out/demo/`. You can open the full-size images and the JSON checks for each page.
 
 The [fictional workshop page](examples/press/index.html) ignores clicks below
@@ -81,7 +96,17 @@ Python path lets the client start the server even when its PATH differs from
 your shell. Only use an explicit `--install-*` option if you want setup to
 write client settings.
 
-Try this request in a project with a local preview and an interactive menu.
+For a redesign, give the agent a real decision to improve. For example, in a
+shop with two glazes and a local bag, try the following request.
+
+> Read the solve playbook. A buyer choosing between glazes needs to see the pair
+> total before adding it to their bag. Capture the current flow on a phone and
+> desktop. Try two different ways to make that choice easier. Preserve prices,
+> product details and the existing bag logic. Test switching finishes, adding
+> each to the bag and changing your mind. Show the strongest reason to keep the
+> original, what changed after the click and the version you would ship.
+
+For a focused repair, use a project with a local preview and an interactive menu.
 
 > Read the solve playbook. Start the preview and show me the menu on a phone
 > and a desktop before editing. Open the menu at both widths and verify a link
@@ -96,11 +121,14 @@ Already using 1.0.0? [Keep your existing tools or run both servers](docs/UPGRADE
 | --- | --- | --- |
 | Who edits | The agent already running in your client | A provider you select, working in isolated Git worktrees |
 | What you need | A local stdio MCP client with image support for visual inspection | Git and a configured provider for generation |
-| Model use | Only an explicit `review_design` call launches a separate reviewer | Design and solve call models. By default, evaluation returns screenshots for your client to judge. |
+| Model use | Only explicit `review_design` and `compare_designs` calls launch a separate reviewer | Design and solve call models. By default, evaluation returns screenshots for your client to judge. |
 
 The toolkit exposes `get_playbook`, `build_context`, `run_gates`,
-`preview_start`, `capture_screenshots`, `preview_stop` and `review_design`.
+`preview_start`, `capture_screenshots`, `preview_stop`, `review_design` and `compare_designs`.
 For automated edits, add `--workflow automated` to a configuration command.
+Set `design_scope` to `repair`, `refine` (default) or `redesign`. Redesigns
+default to a visual plan and two builds. Review the
+[model call budget](docs/UPGRADE_INTERFACES.md#calls-and-defaults) before running.
 See [automated edits and review](docs/AUTOMATION.md) for the tool calls,
 model selection, background jobs, patch verification and recovery limits.
 
@@ -124,7 +152,7 @@ Thanks to [Pandozer’s report and patch](https://github.com/alexalexalex222/fro
 1.1.0 addresses checkout paths with spaces, child processes reading from the
 MCP connection, and preview processes that survived shutdown.
 
-The [October 6 checks](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/runs/37423880131)
+The historical [October 6 checks](https://github.com/alexalexalex222/frontend-design-loop-mcp/actions/runs/37423880131)
 passed on commit `6ec1993` across Linux, macOS and Windows. Windows 11 used
 x64 tools on ARM under emulation. A standard-user Windows desktop client remains
 unverified. See [Windows verification](docs/WINDOWS_VERIFICATION.md) and

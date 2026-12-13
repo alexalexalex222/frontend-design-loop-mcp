@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "frontend-design-loop-mcp"
-version = "1.1.0"
+version = "2.0.0"
 description = "Design-first MCP that helps coding agents materially improve websites with screenshot-grounded iteration and proof artifacts"
 readme = "README.md"
 requires-python = ">=3.10"

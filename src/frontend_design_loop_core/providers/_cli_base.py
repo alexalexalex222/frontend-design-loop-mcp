@@ -255,6 +255,10 @@ class NativeCLIProvider(LLMProvider):
             return await run_process_argv(executable_args, cwd, env=env, timeout_s=timeout_s)
         except asyncio.TimeoutError as exc:
             raise NativeCLIError(f"{self.name} capability/auth preflight timed out") from exc
+        except PermissionError as exc:
+            raise NativeCLIError(
+                f"{self.cli_name} capability probe or cleanup denied by operating system"
+            ) from exc
         except OSError as exc:
             raise NativeCLIError(
                 f"{self.cli_name} unavailable; install the native CLI and sign in separately"

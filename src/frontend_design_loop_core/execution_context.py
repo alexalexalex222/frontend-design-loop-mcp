@@ -110,7 +110,7 @@ def image_manifest(paths: list[Path], *, revision: str) -> list[dict[str, Any]]:
         result.append(
             {
                 "image_index": index,
-                "label": path.stem,
+                "label": capture_info.get("label", path.stem),
                 "revision": revision,
                 "path": str(path),
                 "sha256": hashlib.sha256(data).hexdigest(),

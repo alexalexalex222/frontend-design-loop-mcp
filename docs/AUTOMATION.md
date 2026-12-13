@@ -72,8 +72,81 @@ review_design(manifest_path="<candidate manifest>", baseline_manifest_path="<bas
               goal="<audience and task>", provider="claude_cli", model="claude-opus-5-5", effort="high")
 ```
 
-It verifies image hashes and labels before review. Claude's judge must show successful
-native reads of every supplied screenshot. The judge does not receive the passing
-threshold in its prompt. Missing or malformed evidence stays uncertain/error; a
-code diff cannot certify rendered UI quality. Already passing designs skip polish,
-and unsuccessful or regressing refinements restore the better inspected state.
+A review verifies image hashes and labels. With a baseline, a model must describe
+a concrete improvement for the user and point to corresponding screenshots. Claude
+Code must also report successful native reads of every supplied image. Browser
+failures block acceptance. An absolute score can never certify improvement by itself.
+
+For two alternatives that have already passed their checks, use the toolkit's
+optional comparison. Supply the same viewport labels and scripted states.
+
+```text
+compare_designs(first_manifest_path="<first manifest>", second_manifest_path="<second manifest>",
+                goal="Find the total before adding a pair to the bag on a phone.",
+                provider="codex_cli", model="gpt-6.3-astra", effort="xhigh")
+```
+
+The reviewer sees both sets of pixels in content-based order without file paths,
+candidate numbers, scores or model names. The caller gets the mapping, arguments
+for both options and a choice of first, second, tie or uncertain. Identical captures
+tie without a model call. Failed browser checks block the comparison. A review
+cannot verify the source revision or whether people prefer the design.
+
+## Direct a redesign
+
+In the payload above, set `design_scope` to `redesign`. Include the audience, the
+decision that matters and any facts, behaviors or qualities the result must protect.
+For example, to exercise a local product configurator, include the following
+options. Replace selectors and assertions with those of the actual site.
+
+```json
+{
+  "design_scope": "redesign",
+  "goal": "Help a buyer picture the glaze and see the exact price for a pair before committing. Keep both prices, all existing copy and local bag behavior.",
+  "planner_provider": "claude_cli",
+  "planner_model": "claude-fable-5-2",
+  "planner_effort": "xhigh",
+  "interaction_steps": [
+    {"action": "click", "selector": "#kelp"},
+    {"action": "expect_text", "selector": "#result", "value": "Kelp · $54"},
+    {"action": "click", "selector": "#add"},
+    {"action": "expect_text", "selector": "#result", "value": "In bag · Kelp · $54"}
+  ],
+  "native_edit_timeout_s": 1200,
+  "apply_to_repo": false
+}
+```
+
+The visual planner sees the source context, original screenshots and goal. Each
+builder has a distinct assignment in its own worktree. Use `candidate_directions`
+to supply your own premises. The runner compares each build against the same
+original. It can challenge a passing redesign once when the review suggests a
+specific experiment. A challenger must pass and beat the previous qualified
+checkpoint in a separate comparison. A failed or tied challenger loses its changes.
+
+Look at `decision.json`, the chosen patch, the candidate reports and their actual
+screenshots. If multiple alternatives qualify, an anonymous comparison chooses
+between them. A tie keeps the incumbent. Uncertainty in a final comparison leaves
+the choice pending. Skipped tests remain unverified. See the
+[upgrade guide](UPGRADE_INTERFACES.md#calls-and-defaults) for call counts.
+
+## Native routes
+
+These are example request values used in the study. Verify access locally.
+Service limits and billing depend on the selected account.
+
+| Provider | Model | Effort requested | Transport |
+| --- | --- | --- | --- |
+| `claude_cli` | `claude-fable-5-2`, `claude-opus-5-5` | `xhigh` | Claude Code, native edits or patches |
+| `codex_cli` | `gpt-6.3-astra` | `xhigh` | Codex, native edits or patches |
+| `agy_cli` | `gemini-4-neon-xhigh` | `xhigh` | Antigravity, completions and visual review, patch mode for edits |
+
+For Antigravity use `auth_mode="configured"`. The adapter checks the installed
+model list and effort, uses a temporary task directory and requests sandboxing.
+It does not verify the login type, isolate all user configuration or attest each
+image read. Use only inputs cleared for that account, including context, paths,
+screenshots and any inherited instructions. The automated workflow shares one
+auth policy across roles. A configured workflow permits configured credentials
+for all roles. Use separate toolkit calls if you need separate policies.
+Check execution records for which settings were confirmed. A requested setting
+with no receipt stays unknown.

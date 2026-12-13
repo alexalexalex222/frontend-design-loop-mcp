@@ -138,6 +138,7 @@ async def test_higher_scoring_native_refinement_with_blocker_restores_inspected_
         builder_effort="high",
         refiner_effort="xhigh",
     )
+    assert result["decision"]["outcome"] == "best_effort"
     assert result["winner"]["vision_score"] == 7.5
     assert result["winner"]["applied"] is True
     assert "+first" in result["winner"]["patch"] and "regressed" not in result["winner"]["patch"]
@@ -241,7 +242,8 @@ async def test_toolkit_review_labels_baseline_indices_and_rejects_stale_image(
         effort="xhigh",
         threshold=8,
     )
-    assert result["eligible"] and calls[0][1]["images"] == [PNG, PNG]
+    # Identical images and no comparison cannot establish a gain.
+    assert not result["eligible"] and calls[0][1]["images"] == [PNG, PNG]
     assert calls[0][1]["reasoning_profile"] == "xhigh"
     labels = json.loads(calls[0][0][1].content.split("LABELED EVIDENCE\n")[1])
     assert labels["candidate"]["images"][0]["image_index"] == 0
@@ -437,3 +439,91 @@ async def test_ipv6_only_preview_returns_actual_ready_origin_and_stops(tmp_path)
     finally:
         stopped = await preview_stop(pid=result["pid"])
         assert stopped["ok"] and result["pid"] in stopped["stopped_pids"]
+
+
+@pytest.mark.asyncio
+async def test_blind_host_review_checks_inputs_before_calling_model(tmp_path, monkeypatch):
+    from design_toolkit.tools.review import compare_manifests
+    a=manifest(tmp_path/"a","mobile")
+    b=manifest(tmp_path/"b","mobile")
+    opts=dict(goal="Read the title",provider_name="codex_cli",model="fixture",effort="high",auth_mode="subscription")
+    def no_call(*args):
+        raise AssertionError("No model call for identical, mismatched or blocked images")
+    monkeypatch.setattr(core.ProviderFactory,"get",no_call)
+    assert (await compare_manifests(a,b,**opts))["choice"]=="tie"
+    data=json.loads(b.read_text())
+    data["screenshots"][0]["state"]="after"
+    b.write_text(json.dumps(data))
+    with pytest.raises(ValueError,match="same viewports"):
+        await compare_manifests(a,b,**opts)
+    data["viewports"]=[{"checks":{"interactions":{"status":"failed"}}}]
+    b.write_text(json.dumps(data))
+    assert (await compare_manifests(a,b,**opts))["choice"]=="blocked"
+
+
+@pytest.mark.parametrize(
+    "choice,outcome,index",
+    [
+        ("uncertain", "review_pending", None),
+        ("tie", "tie_default", 0),
+        ("second", "selected", 1),
+        ("error", "review_pending", None),
+    ],
+)
+async def test_final_comparison_real_checkout_and_patch(
+    repository, tmp_path, monkeypatch, choice, outcome, index
+):
+    monkeypatch.setenv("FRONTEND_DESIGN_LOOP_MCP_OUT_DIR", str(tmp_path / "runs"))
+    edits = []
+
+    class Editor:
+        supports_repository_edit = True
+
+        async def edit_repository(self, **kwargs):
+            assert kwargs["timeout_s"] == 1150
+            text = kwargs["messages"][1].content
+            direction = "EYEVIEW" if "EYEVIEW" in text else "TIMELINE"
+            assert ("EYEVIEW" in text) != ("TIMELINE" in text)
+            edits.append(direction)
+            (Path(kwargs["repo_path"]) / "index.html").write_text(direction + "\n")
+            return CompletionResponse(content="edited", model=kwargs["model"])
+
+    async def capture(**kwargs):
+        path = kwargs["out_dir"] / "desktop.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(PNG + str(len(edits)).encode())
+        return [path]
+
+    async def review(**kwargs):
+        return assessed(9.8 if len(edits) == 1 else 8.3)
+
+    async def compare(provider, model, goal, first, second):
+        assert first[0].read_bytes() == PNG + b"1"
+        assert second[0].read_bytes() == PNG + b"2"
+        if choice == "error":
+            raise RuntimeError("Bad comparison")
+        return {"vote": {"choice": "B" if choice == "second" else choice},
+                "winner": 1 if choice == "second" else None}
+
+    monkeypatch.setattr(core.ProviderFactory, "get", lambda *a: Editor())
+    monkeypatch.setattr(core, "_capture_screenshots", capture)
+    monkeypatch.setattr(core, "_vision_eval", review)
+    monkeypatch.setattr(core.studio, "faceoff", compare)
+    result = await core.frontend_design_loop_design(
+        repo_path=str(repository), goal="Test selection", model="fixture-model",
+        provider="codex_cli", editing_mode="native", design_scope="redesign",
+        candidate_directions=["EYEVIEW", "TIMELINE"], planning_mode="off",
+        native_edit_timeout_s=1150, auto_context_mode="off",
+        test_command=["git", "diff", "--check"],
+        preview_command=[sys.executable, str(Path(__file__).resolve().parents[1] / "scripts" / "preview_fixture.py"), "{port}"],
+        preview_url="http://127.0.0.1:{port}/index.html",
+        max_fix_rounds=0, max_vision_fix_rounds=0,
+    )
+    assert edits == ["EYEVIEW", "TIMELINE"]
+    assert result["decision"]["outcome"] == outcome
+    assert result["decision"]["winner_index"] == index
+    if index is None:
+        assert result["winner"] is None
+    else:
+        assert "+" + edits[index] in result["winner"]["patch"]
+    assert (repository / "index.html").read_text() == "before\n"

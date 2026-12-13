@@ -1,0 +1,100 @@
+{
+  "original": "5d6ac78b63ad279fcdc69e6bfb402ce9b94c39f4d2e838e246027746558ef90e",
+  "replayed": "54cd99117f4a4f1f7a2c224f7b39285f3308234bcaad731d9dba6bbffa679b70",
+  "renders": [
+    {
+      "name": "original-mobile.png",
+      "sha256": "21b0e500bdcdeb7b85e49ba17c2e55e19c6b480cb72ab7505ad53a21d2470294",
+      "state": "initial",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "original-mobile-interaction.png",
+      "sha256": "d423617f1b5fb410ca6982a2417091f400ed2f509ed0ad4b3918cd3cbe094ed0",
+      "state": "after_interactions",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "original-desktop.png",
+      "sha256": "138e520cb511e0b533e253626c3389f28479ec4520c7818b7696ada5435abb8e",
+      "state": "initial",
+      "width": 1280,
+      "height": 820
+    },
+    {
+      "name": "original-desktop-interaction.png",
+      "sha256": "1387bc3760a4d330acda6c92d0f54592d5675e6ad48d4d38d717cade1648bc38",
+      "state": "after_interactions",
+      "width": 1280,
+      "height": 820
+    },
+    {
+      "name": "built-mobile.png",
+      "sha256": "eb97ca89bc2ce5725447fe6804b96693d014646e484e9522eac989163ff84dc8",
+      "state": "initial",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "built-mobile-interaction.png",
+      "sha256": "74ea2a00041e8dfbf26ffdc84e4416283c76be260d59fc618e439d172ce5c300",
+      "state": "after_interactions",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "built-desktop.png",
+      "sha256": "8e39b3690bfcac96913eaf528797fdd0b3594475fb0dbe2e266ab0800caafad8",
+      "state": "initial",
+      "width": 1280,
+      "height": 820
+    },
+    {
+      "name": "built-desktop-interaction.png",
+      "sha256": "2b18aaae18ce524d0f998635138db8f78e128e9312d0915406471a4d701b2195",
+      "state": "after_interactions",
+      "width": 1280,
+      "height": 820
+    },
+    {
+      "name": "revised-mobile.png",
+      "sha256": "887c240d377ed15408d6a7c7398afb10b8c147fee5bfdb2ce9ccb4d8d407d7ff",
+      "state": "initial",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "revised-mobile-interaction.png",
+      "sha256": "b667409df0d838747fd393d170c709ae9d1873ca4fe077314c2ec06cc1b38579",
+      "state": "after_interactions",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "revised-desktop.png",
+      "sha256": "4aa073b5be675237deb8006670b14c27b19d6b8fe3ac54a5938f950911bcfae3",
+      "state": "initial",
+      "width": 1280,
+      "height": 820
+    },
+    {
+      "name": "revised-desktop-interaction.png",
+      "sha256": "17f10685ecc2196f7cb436401e68c04a525f2644d60f7cd8bbc7e295807b98f9",
+      "state": "after_interactions",
+      "width": 1280,
+      "height": 820
+    }
+  ],
+  "choice": {
+    "choice": "A",
+    "case_a": "On both phone and desktop, the small circles beside the times make the two sessions visibly selectable. The filled gold circle reinforces the chosen session, and the illustrations stay in place when the arrival time appears.",
+    "case_b": "The simpler captions give the cratered Moon and paired stars more visual prominence. The quiet composition suits the rooftop setting, and the large gold arrival time is equally clear in the selected state.",
+    "reason": "Both designs make the viewing experiences easy to picture. A wins because its subtle selection markers make the visitor’s next step clearer without disturbing the atmosphere. B relies more heavily on color to distinguish the selected session, and its viewing illustrations shift upward between states."
+  },
+  "order": [
+    "revised",
+    "built"
+  ]
+}

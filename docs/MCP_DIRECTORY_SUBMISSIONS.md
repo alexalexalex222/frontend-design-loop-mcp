@@ -1,6 +1,6 @@
 # Historical directory copy for 1.0.0
 
-The examples below describe the 1.0.0 automated server. For 1.1.0 use the
+The examples below describe the 1.0.0 automated server. For 2.0.0 use the
 [current installation instructions](../README.md#first-run) and
 [migration guide](UPGRADE_INTERFACES.md). Check the published package before
 updating directories. The older install commands below can write client settings.

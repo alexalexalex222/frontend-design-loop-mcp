@@ -1,18 +1,17 @@
-# Choose and deliver the best verified state
+# Decide what to keep
 
-Define required checks and acceptance criteria from the task before selection.
-A required failed check blocks acceptance. Skipped/not_run checks are unverified;
-error indicates an execution/evidence failure. Optional omissions need an explicit
-limitation. Missing visual evidence or a failed judge is not a visual failure.
+Include the original in the choice. Compare the same content, viewport and task
+states. Exclude revisions with a failed required check. A missing check remains
+unverified. Preserve viable source and image checkpoints before the decision.
 
-Among eligible states, choose the one best supported to serve the audience and
-brief. Compare consistent images, task outcomes, preserved strengths, material
-risks, and remaining uncertainty. Use novelty only when it advances the brief.
-Keep the baseline when no candidate establishes an improvement.
+Hide author names, previous scores and effort. For each option, name the strongest
+reason to use it and the real cost to the visitor. Which specific requirement is
+served better, where is the visible difference, and what survived the change?
+Give particular weight to evidence that could reverse the preference. An uncertain
+or mixed comparison calls for a targeted check or human judgment. In a tie keep
+the proven state. When no alternative establishes a gain, keep the original.
 
-Restore the chosen source checkpoint using the host's existing workflow, verify
-that it corresponds to the inspected evidence, and capture again after any final
-changes. Deliver complete source changes including new files, manifest/image
-pointers, required check results, and limitations. Identify self-review versus
-independent review. Do not claim human preference or universal quality from model
-scores. Stop all owned previews and explain any unmet requirement.
+Restore the chosen source, including new files. Verify it reproduces the evidence
+and repeat the main journey if it changed. Return the source, comparison, checks,
+screenshots and remaining limits. Distinguish the maker's opinion, an independent
+review and actual user preference. Stop all owned previews.

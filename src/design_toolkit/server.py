@@ -1,8 +1,8 @@
 """MCP server for the Frontend Design Toolkit.
 
 The host agent owns planning and edits. Mechanical tools provide previews,
-gates and labeled screenshot evidence. review_design explicitly invokes a
-separately selected native CLI judge; no model call is hidden in capture or gates.
+gates and labeled screenshot evidence. review_design and compare_designs invoke
+a selected native CLI judge. Capture and gates make no model calls.
 """
 
 from __future__ import annotations
@@ -44,7 +44,12 @@ async def _lifespan(server: FastMCP):
             await preview_mod.preview_stop()
 
 
-mcp = FastMCP("frontend-design-toolkit", lifespan=_lifespan)
+mcp = FastMCP(
+    "frontend-design-toolkit", lifespan=_lifespan,
+    instructions="Start with get_playbook('solve') for frontend work. Preserve the original, "
+    "inspect desktop and phone images and verify a real task. Keep the original unless the "
+    "change earns its place. Only explicit review_design and compare_designs invoke separate models.",
+)
 
 _PLAYBOOKS_DIR = Path(__file__).parent / "playbooks"
 
@@ -53,8 +58,8 @@ _PLAYBOOK_NAMES = {
     "megamind": "Multi-perspective planning via agent subagents",
     "candidates": "Parallel candidate generation with agent-owned edits",
     "vision_gate": "Agent-owned screenshot review and iteration loop",
-    "creativity": "Agent-owned section creativity review and refinement",
-    "winner_selection": "Scoring and selecting the best candidate",
+    "creativity": "Develop distinct premises from the actual brief and material",
+    "winner_selection": "Select the best supported design or retain the original",
 }
 
 
@@ -142,10 +147,34 @@ async def run_gates(
 
 
 @mcp.tool()
+async def compare_designs(
+    first_manifest_path: str,
+    second_manifest_path: str,
+    goal: str,
+    provider: Literal["codex_cli", "claude_cli", "opencode_cli", "agy_cli"],
+    model: str,
+    effort: str = "high",
+    auth_mode: Literal["subscription", "configured"] = "subscription",
+) -> dict[str, Any]:
+    """Compare two checked captures anonymously using one explicit native review.
+
+    Supply corresponding viewport and interaction states. Returns first, second,
+    tie, uncertain or blocked. A preference never authorizes an edit or deployment.
+    The host must verify source identity, requirements and project tests separately.
+    """
+    from design_toolkit.tools.review import compare_manifests
+
+    return await compare_manifests(
+        Path(first_manifest_path), Path(second_manifest_path), goal=goal,
+        provider_name=provider, model=model, effort=effort, auth_mode=auth_mode,
+    )
+
+
+@mcp.tool()
 async def review_design(
     manifest_path: str,
     goal: str,
-    provider: Literal["codex_cli", "claude_cli", "opencode_cli"],
+    provider: Literal["codex_cli", "claude_cli", "opencode_cli", "agy_cli"],
     model: str,
     effort: str = "high",
     baseline_manifest_path: str | None = None,
@@ -156,7 +185,8 @@ async def review_design(
 
     Verifies screenshot hashes, supplies labeled candidate/baseline pixels, and
     returns honest assessment plus requested/observed execution metadata. The
-    native judge runs in a temporary workspace with editing/execution disabled.
+    judge runs in a temporary directory. Use agy_cli with configured auth only for
+    content cleared for that account. Its CLI cannot attest individual image reads.
     This call invokes the selected model; capture_screenshots alone does not.
     """
     from design_toolkit.tools.review import review_evidence
